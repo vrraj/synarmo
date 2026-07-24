@@ -35,6 +35,10 @@ const activeContextLabel = document.getElementById("active-context-label");
 let requestId = 0;
 let lastSuggestionRequestText = "";
 let contextPresets = [];
+let lastSpokenText = "";
+let speakBuffer = "";
+let activeAudio = null;
+let voicePlaybackId = 0;
 
 function showTab(name) {
   const contextsVisible = name === "contexts";
@@ -139,7 +143,13 @@ function setLoading(isLoading) {
 }
 
 function stopVoice() {
+  voicePlaybackId += 1;
   window.speechSynthesis?.cancel();
+  if (activeAudio) {
+    URL.revokeObjectURL(activeAudio.src);
+    activeAudio.pause();
+    activeAudio = null;
+  }
   voiceBtn.textContent = "Speak";
   voiceBtn.setAttribute("aria-pressed", "false");
 }
@@ -148,18 +158,61 @@ function speakInBrowser(text) {
   if (!("speechSynthesis" in window)) {
     throw new Error("Browser text-to-speech is not available.");
   }
-  stopVoice();
+  window.speechSynthesis.cancel();
+  const playbackId = ++voicePlaybackId;
   const utterance = new SpeechSynthesisUtterance(text);
-  utterance.onend = stopVoice;
-  utterance.onerror = stopVoice;
+  utterance.onend = () => {
+    if (playbackId === voicePlaybackId) stopVoice();
+  };
+  utterance.onerror = () => {
+    if (playbackId === voicePlaybackId) stopVoice();
+  };
   voiceBtn.textContent = "Stop speaking";
   voiceBtn.setAttribute("aria-pressed", "true");
   window.speechSynthesis.speak(utterance);
 }
 
+function nextSpeakBuffer(currentText) {
+  if (currentText === lastSpokenText && speakBuffer) {
+    return speakBuffer;
+  }
+  if (currentText.startsWith(lastSpokenText)) {
+    const appendedText = currentText.slice(lastSpokenText.length).trim();
+    if (appendedText) {
+      speakBuffer = appendedText;
+      return appendedText;
+    }
+  }
+  // An edit or deletion may be a correction, so speak the whole revised text.
+  speakBuffer = currentText;
+  return currentText;
+}
+
+function resetSpeechBuffer() {
+  lastSpokenText = "";
+  speakBuffer = "";
+}
+
+async function playAudio(audio) {
+  const playbackId = ++voicePlaybackId;
+  const audioURL = audio.src;
+  activeAudio = audio;
+  audio.onended = () => {
+    URL.revokeObjectURL(audioURL);
+    if (playbackId === voicePlaybackId) stopVoice();
+  };
+  audio.onerror = () => {
+    URL.revokeObjectURL(audioURL);
+    if (playbackId === voicePlaybackId) stopVoice();
+  };
+  voiceBtn.textContent = "Stop speaking";
+  voiceBtn.setAttribute("aria-pressed", "true");
+  await audio.play();
+}
+
 async function speakTypedText() {
-  const text = typedText.value.trim();
-  if (!text) {
+  const currentText = typedText.value.trim();
+  if (!currentText) {
     setError("Enter typed text before speaking.");
     return;
   }
@@ -167,6 +220,7 @@ async function speakTypedText() {
     stopVoice();
     return;
   }
+  const text = nextSpeakBuffer(currentText);
 
   setError("");
   voiceBtn.disabled = true;
@@ -186,13 +240,15 @@ async function speakTypedText() {
       if (data.backend !== "browser") {
         throw new Error("Voice service did not return playable audio.");
       }
+      lastSpokenText = currentText;
       speakInBrowser(data.text);
       return;
     }
     const audio = new Audio(URL.createObjectURL(await response.blob()));
-    audio.onended = () => URL.revokeObjectURL(audio.src);
-    await audio.play();
+    await playAudio(audio);
+    lastSpokenText = currentText;
   } catch (error) {
+    stopVoice();
     setError(error.message || "Unable to generate voice output.");
   } finally {
     voiceBtn.disabled = false;
@@ -466,6 +522,7 @@ suggestBtn.addEventListener("click", () => fetchSuggestions());
 voiceBtn.addEventListener("click", speakTypedText);
 clearBtn.addEventListener("click", () => {
   stopVoice();
+  resetSpeechBuffer();
   typedText.value = "";
   suggestionsList.innerHTML = '<div class="muted">Type something to begin</div>';
   lastSuggestionRequestText = "";

@@ -40,7 +40,7 @@ Synarmo is intended to be used as:
 - integration surfaces for other applications through REST and WebSocket
 - an interactive browser `/ui` for testing and tuning API calls with context and parameters
 - a llama.cpp/GGUF-backed engine that can run on CPU or supported GPUs such as Apple Metal, with model and GPU-layer settings controlled through `.env`
-- a voice-assisted compose UI: the **Speak** button reads the complete typed text through Browser TTS or optional OpenAI TTS
+- a voice-assisted compose UI: the **Speak** button voices newly appended text, and repeats that text until the message changes, through Browser TTS or optional OpenAI TTS
 
 The primary path uses a local GGUF model for inference through llama.cpp. For no-model verification checks of package install, CLI, service, or UI wiring, see
 [Mock Mode](#mock-mode).

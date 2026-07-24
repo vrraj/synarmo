@@ -92,9 +92,12 @@ struct ContentView: View {
                 speech.toggle(text: composer.text, settings: settings.value)
             }
             .buttonStyle(.borderedProminent)
-            .accessibilityHint(speech.isSpeaking ? "Stops speaking" : "Speaks the complete message aloud")
+            .accessibilityHint(speech.isSpeaking ? "Stops speaking" : "Speaks newly added text, or repeats the last spoken text")
             Spacer()
-            Button("Clear", role: .destructive) { composer.clear() }
+            Button("Clear", role: .destructive) {
+                speech.reset()
+                composer.clear()
+            }
                 .buttonStyle(.bordered)
         }
         .frame(maxWidth: .infinity)
