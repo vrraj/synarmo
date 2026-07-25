@@ -114,6 +114,10 @@ class SynarmoEngine:
                     temperature=self.config.temperature,
                     top_p=self.config.top_p,
                     logprob_pool=self.config.logprob_pool,
+                    # Preserve the established high-level completion behavior
+                    # for the public suggestion API. /ui explicitly supplies
+                    # one of the low-level comparison strategies instead.
+                    strategy="legacy_sequential",
                 )
             seen: set[str] = set()
             suggestions: list[Suggestion] = []
@@ -195,6 +199,7 @@ class SynarmoEngine:
         temperature: float = 0.5,
         top_p: float = 0.95,
         logprob_pool: int = 24,
+        strategy: str | None = None,
     ) -> list[AutocompleteEvaluation]:
         evaluator = getattr(self.backend, "evaluate_autocomplete", None)
         if evaluator is None:
@@ -215,6 +220,12 @@ class SynarmoEngine:
                         LogprobToken(text=f"suggestion {index}", logprob=0.0)
                         for index in range(1, choices + 1)
                     ],
+                    strategy="sequential",
+                    fallback_reason=(
+                        "Batch speculative is available only with the llama-cpp backend."
+                        if strategy == "batch_speculative"
+                        else None
+                    ),
                 )
                 for context in contexts
             ]
@@ -230,6 +241,7 @@ class SynarmoEngine:
                     temperature=temperature,
                     top_p=top_p,
                     logprob_pool=logprob_pool,
+                    strategy=strategy or self.config.autocomplete_strategy,
                 )
                 for context in contexts
             ]

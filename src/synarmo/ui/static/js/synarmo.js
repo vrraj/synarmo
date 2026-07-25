@@ -2,6 +2,7 @@ const typedText = document.getElementById("typed-text");
 const contextText = document.getElementById("context-text");
 const suggestBtn = document.getElementById("suggest-btn");
 const voiceBtn = document.getElementById("voice-btn");
+const lastInferenceTime = document.getElementById("last-inference-time");
 const clearBtn = document.getElementById("clear-btn");
 const suggestionsList = document.getElementById("suggestions-list");
 const suggestionStatus = document.getElementById("suggestion-status");
@@ -18,6 +19,7 @@ const tokenRecommendation = document.getElementById("token-recommendation");
 const temperatureInput = document.getElementById("temperature");
 const topPInput = document.getElementById("top-p");
 const logprobPoolInput = document.getElementById("logprob-pool");
+const autocompleteStrategyInput = document.getElementById("autocomplete-strategy");
 const suggestOnSpacebarInput = document.getElementById("suggest-on-spacebar");
 const voiceBackendInput = document.getElementById("voice-backend");
 const infrastructureMetrics = document.getElementById("infrastructure-metrics");
@@ -364,6 +366,9 @@ async function fetchSuggestions(textOverride) {
   }
 
   const currentRequest = ++requestId;
+  let completedStrategy = "";
+  let fallbackReason = "";
+  const inferenceStartedAt = performance.now();
   lastSuggestionRequestText = requestText;
   setError("");
   setLoading(true);
@@ -380,6 +385,7 @@ async function fetchSuggestions(textOverride) {
         temperature: numberValue(temperatureInput, 0.5),
         top_p: numberValue(topPInput, 0.95),
         logprob_pool: numberValue(logprobPoolInput, 24),
+        strategy: autocompleteStrategyInput.value,
       }),
     });
     if (!response.ok) {
@@ -390,6 +396,13 @@ async function fetchSuggestions(textOverride) {
       return;
     }
     const firstResult = (data.results || [])[0] || {};
+    const inferenceMs = typeof data.inference_ms === "number"
+      ? data.inference_ms
+      : performance.now() - inferenceStartedAt;
+    const totalMs = performance.now() - inferenceStartedAt;
+    lastInferenceTime.textContent = `Last inference: ${inferenceMs.toFixed(1)} ms · total: ${totalMs.toFixed(1)} ms`;
+    completedStrategy = firstResult.strategy || "sequential";
+    fallbackReason = firstResult.fallback_reason || "";
     const candidates = firstResult.candidates || [];
     renderSuggestions(
       candidates.map((candidate) => candidate.text),
@@ -403,6 +416,14 @@ async function fetchSuggestions(textOverride) {
   } finally {
     if (currentRequest === requestId) {
       setLoading(false);
+      if (completedStrategy) {
+        suggestionStatus.textContent = fallbackReason
+          ? `Sequential fallback: ${fallbackReason}`
+          : completedStrategy === "batch_speculative"
+          ? "Batch speculative"
+          : "Sequential";
+        suggestionStatus.title = fallbackReason;
+      }
     }
   }
 }

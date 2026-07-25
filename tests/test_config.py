@@ -2,6 +2,7 @@ from pathlib import Path
 
 from synarmo.config import (
     SynarmoConfig,
+    configured_autocomplete_strategy,
     configured_logprob_pool,
     configured_max_suggestions,
     configured_max_suggestion_words,
@@ -109,6 +110,12 @@ def test_configured_compose_generation_defaults_read_env(monkeypatch) -> None:
     assert configured_temperature() == 0.4
     assert configured_top_p() == 0.8
     assert configured_logprob_pool() == 16
+
+
+def test_configured_autocomplete_strategy_reads_env(monkeypatch) -> None:
+    monkeypatch.setenv("SYNARMO_AUTOCOMPLETE_STRATEGY", "batch_speculative")
+
+    assert configured_autocomplete_strategy() == "batch_speculative"
 
 
 def test_configured_n_gpu_layers_defaults_to_cpu(monkeypatch) -> None:

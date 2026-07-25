@@ -564,7 +564,8 @@ at the installed library's defaults.
 | `SYNARMO_TOP_P` | Top P |
 | `SYNARMO_LOGPROB_POOL` | Logprobs |
 
-The key v0.1.0 auto-suggest advantage is an intentionally two-stage flow:
+The legacy `engine.suggest()`, REST `/suggest`, and WebSocket `/ws/suggest`
+paths use an intentionally two-stage flow:
 
 1. **Rank likely first-word starters with logprobs.** llama.cpp performs a
    one-token probe with `logprobs` enabled. Synarmo passes the configured
@@ -577,11 +578,44 @@ The key v0.1.0 auto-suggest advantage is an intentionally two-stage flow:
 
 Finally, Synarmo trims each completion to `Words` before displaying it.
 
+#### Legacy sequential KV-cache behavior
+
+The legacy sequential auto-suggest path makes separate high-level
+`llama-cpp-python` completion calls: one next-token logprob probe, followed by
+one short completion call for each selected starter. Synarmo supplies the full
+prompt again for each call; it does **not** directly call llama.cpp's low-level
+KV-cache copy, remove, or sequence APIs.
+
+Within the same loaded `Llama` instance, llama-cpp-python can detect the shared
+token prefix (`context + typed text`) between those calls. When it does, it
+reuses the matching prefix KV entries and removes or re-evaluates only the
+suffix that differs between suggestions. Conceptually, the work is:
+
+```text
+base prompt KV
+├─ complete starter A
+├─ return to the matching base prefix, then complete starter B
+└─ return to the matching base prefix, then complete starter C
+```
+
+This reuse is an internal llama-cpp-python optimization, not an explicit
+Synarmo cache-management contract. The code therefore must remain correct even
+when the library cannot reuse a prefix and needs to evaluate the supplied prompt
+again.
+
+#### Browser batch-speculative experiment
+
+The browser `/ui` offers **Batch speculative** as an experimental direct-KV
+path. It explicitly creates a base sequence and candidate branch sequences for
+latency testing. The normal **Sequential** UI setting continues to use the
+established high-level completion path described above.
+
 #### How The Auto-suggest Flow Works
 
-With the llama.cpp backend, this same auto-suggest flow powers
+With the llama.cpp backend, the legacy auto-suggest flow powers
 `synarmo.predict()`, `engine.suggest()`, REST `/suggest`, WebSocket
-`/ws/suggest`, and the browser `/ui`.
+`/ws/suggest`, and the browser `/ui` Sequential setting. The browser also
+offers the experimental batch-speculative option described above.
 
 Suppose the current text is:
 

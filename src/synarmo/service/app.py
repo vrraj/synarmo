@@ -1,6 +1,7 @@
 from pathlib import Path
+from time import perf_counter
 
-from synarmo.config import VoiceBackendName
+from synarmo.config import AutocompleteStrategy, VoiceBackendName
 from synarmo.contexts import ContextPresetStore
 from synarmo.engine import SynarmoEngine
 from synarmo.voice import VoiceService
@@ -50,6 +51,7 @@ def create_app(engine: SynarmoEngine, *, contexts_path: Path | None = None):
         temperature: float = compose_defaults["temperature"]
         top_p: float = compose_defaults["top_p"]
         logprob_pool: int = compose_defaults["logprob_pool"]
+        strategy: AutocompleteStrategy = compose_defaults["strategy"]
 
     class AutocompleteCandidateResponse(BaseModel):
         text: str
@@ -66,9 +68,12 @@ def create_app(engine: SynarmoEngine, *, contexts_path: Path | None = None):
         prompt: str
         candidates: list[AutocompleteCandidateResponse]
         top_tokens: list[LogprobTokenResponse]
+        strategy: str
+        fallback_reason: str | None = None
 
     class AutocompleteEvalResponse(BaseModel):
         results: list[AutocompleteEvalItemResponse]
+        inference_ms: float
 
     app = FastAPI(title="Synarmo", version="0.1.0")
 
@@ -125,6 +130,7 @@ def create_app(engine: SynarmoEngine, *, contexts_path: Path | None = None):
 
     @app.post("/evaluate/autocomplete", response_model=AutocompleteEvalResponse)
     def evaluate_autocomplete(request: AutocompleteEvalRequest) -> AutocompleteEvalResponse:
+        started = perf_counter()
         results = engine.evaluate_autocomplete(
             text=request.text,
             contexts=request.contexts,
@@ -134,6 +140,7 @@ def create_app(engine: SynarmoEngine, *, contexts_path: Path | None = None):
             temperature=request.temperature,
             top_p=request.top_p,
             logprob_pool=request.logprob_pool,
+            strategy=request.strategy,
         )
         return AutocompleteEvalResponse(
             results=[
@@ -153,9 +160,12 @@ def create_app(engine: SynarmoEngine, *, contexts_path: Path | None = None):
                         LogprobTokenResponse(text=token.text, logprob=token.logprob)
                         for token in result.top_tokens
                     ],
+                    strategy=result.strategy,
+                    fallback_reason=result.fallback_reason,
                 )
                 for result in results
-            ]
+            ],
+            inference_ms=round((perf_counter() - started) * 1000, 1),
         )
 
     @app.websocket("/ws/suggest")
@@ -210,7 +220,7 @@ def _mount_ui(
         return RedirectResponse(url="/ui")
 
 
-def _compose_defaults(engine: SynarmoEngine) -> dict[str, int | float]:
+def _compose_defaults(engine: SynarmoEngine) -> dict[str, int | float | str]:
     return {
         "choices": engine.config.max_suggestions,
         "candidate_tokens": engine.config.max_tokens,
@@ -218,4 +228,5 @@ def _compose_defaults(engine: SynarmoEngine) -> dict[str, int | float]:
         "temperature": engine.config.temperature,
         "top_p": engine.config.top_p,
         "logprob_pool": engine.config.logprob_pool,
+        "strategy": engine.config.autocomplete_strategy,
     }

@@ -42,6 +42,10 @@ def test_autocomplete_evaluation_endpoint_accepts_json_body() -> None:
     assert "requestBody" in eval_schema
     parameter_names = [item["name"] for item in eval_schema.get("parameters", [])]
     assert "request" not in parameter_names
+    request_schema = schema["components"]["schemas"]["AutocompleteEvalRequest"]
+    assert "strategy" in request_schema["properties"]
+    response_schema = schema["components"]["schemas"]["AutocompleteEvalResponse"]
+    assert "inference_ms" in response_schema["properties"]
 
 
 def test_voice_endpoint_accepts_json_body() -> None:

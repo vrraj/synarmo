@@ -51,6 +51,7 @@
               <textarea id="typed-text" rows="4" autocomplete="off" spellcheck="true" placeholder="Start typing here..."></textarea>
               <div class="typed-text-actions">
                 <button id="voice-btn" class="secondary" type="button" aria-pressed="false" aria-label="Speak newly added text or repeat the last spoken text">Speak</button>
+                <span id="last-inference-time" class="muted" aria-live="polite">Last inference: —</span>
               </div>
 
               <div class="suggestions-heading">
@@ -148,6 +149,22 @@
                   <input id="logprob-pool" type="number" min="1" max="50" step="1" value="{{ compose_defaults.logprob_pool }}" />
                 </div>
                 <div class="field-row field-row-wide">
+                  <label class="parameter-label" for="autocomplete-strategy">
+                    Inference strategy
+                    <span
+                      class="parameter-help"
+                      title="Sequential uses the established completion path. Batch speculative is an experimental direct-KV path that can return different suggestions."
+                      aria-label="Sequential uses the established completion path. Batch speculative is an experimental direct-KV path that can return different suggestions."
+                      tabindex="0"
+                    >?</span>
+                  </label>
+                  <select id="autocomplete-strategy">
+                    <option value="sequential" {% if compose_defaults.strategy == "sequential" %}selected{% endif %}>Sequential</option>
+                    <option value="batch_speculative" {% if compose_defaults.strategy == "batch_speculative" %}selected{% endif %}>Batch speculative (test)</option>
+                  </select>
+                  <div class="parameter-note">Testing control only. Batch speculative is isolated from the established Sequential path and safely falls back when needed.</div>
+                </div>
+                <div class="field-row field-row-wide">
                   <label class="parameter-label" for="suggest-on-spacebar">
                     Run suggest on Spacebar
                     <input id="suggest-on-spacebar" type="checkbox" checked />
@@ -203,6 +220,6 @@
         </section>
       </main>
     </div>
-    <script src="{{ url_for('synarmo-ui-static', path='/js/synarmo.js') }}"></script>
+    <script src="{{ url_for('synarmo-ui-static', path='/js/synarmo.js') }}?v=last-inference-1"></script>
   </body>
 </html>
