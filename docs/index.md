@@ -12,12 +12,12 @@ description: "A local-first, low-latency auto-suggest engine for personalized ne
 engine tuned for fast next-word and short-phrase completions in messaging and
 assistive typing.
 
-- **Flexible deployment:** Embed in Python, run a local REST/WebSocket server,
-  or test directly in the browser `/ui`.
-- **Swappable local models:** Run and benchmark quantized GGUF models locally
-  via `llama.cpp`.
-- **Optional voice output:** Speak composed messages aloud in one click via
-  instant Browser TTS or OpenAI TTS.
+<br>
+<ul style="list-style: none; padding-left: 0;">
+  <li>Flexible deployment: Embed in Python, run a local REST/WebSocket server, or test directly in the browser <code>/ui</code>.</li>
+  <li>Swappable local models: Run and benchmark quantized GGUF models locally via <code>llama.cpp</code>.</li>
+  <li>Optional voice output: Speak composed messages aloud in one click via instant Browser TTS or OpenAI TTS.</li>
+</ul>
 
 > **Explore:** [GitHub](https://github.com/vrraj/synarmo) · [PyPI](https://pypi.org/project/synarmo/) · [iOS App](https://github.com/vrraj/synarmo/tree/main/ios#readme)
 
