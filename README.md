@@ -4,11 +4,15 @@
 [![PyPI - Version](https://img.shields.io/pypi/v/synarmo?color=3776ab&logo=pypi&logoColor=white)](https://pypi.org/project/synarmo/)
 [![GitHub Release](https://img.shields.io/github/v/release/vrraj/synarmo?label=github%20release&color=0f172a&logo=github)](https://github.com/vrraj/synarmo/releases)
 
+<img src="assets/synarmo-app-icon.png" alt="Synarmo app icon" width="140" align="right">
+
 Synarmo (derived from *synarmozo* — "to fit together, to join closely") is a
 local-first, low-latency auto-suggest engine and Python package for
 personalized next-word and short-phrase predictions across messaging, chat, and
 assistive typing workflows. It combines **context-aware local inference**, voice
-output APIs, and llama.cpp/GGUF support for swappable local models.
+output APIs, and llama.cpp/GGUF support for swappable local models. The
+repository also ships a native iPhone app in [`ios/`](ios/) that composes
+messages with the same on-device suggestions.
 
 It also includes optional **speech output** for the full text being composed:
 instant on-device Browser TTS or server-side OpenAI TTS. This lets a user
