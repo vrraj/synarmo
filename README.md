@@ -877,6 +877,7 @@ docs/
 
 ### Documentation
 
+* [Synarmo Documentation](https://vrraj.github.io/synarmo/) — full documentation site
 * [Architecture](docs/ARCHITECTURE.md)
 * [API Reference](docs/api-reference.md)
 * [Usage Guide](docs/usage-guide.md)
