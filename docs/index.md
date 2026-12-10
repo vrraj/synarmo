@@ -18,7 +18,7 @@ description: "A local-first, low-latency auto-suggest engine for personalized ne
   </a>
 </p>
 
-<img src="https://raw.githubusercontent.com/vrraj/synarmo/main/assets/synarmo-app-icon.png" alt="Synarmo app icon" width="100" align="left">
+<img src="https://raw.githubusercontent.com/vrraj/synarmo/main/assets/synarmo-app-icon.png" alt="Synarmo app icon" width="100" align="left" style="margin-right: 20px;">
 
 **Synarmo** (derived from *synarmozo* — "to fit together, to join closely") is a
 local-first, low-latency auto-suggest engine and Python package for
