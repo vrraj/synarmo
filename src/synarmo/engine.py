@@ -15,6 +15,8 @@ from synarmo.config import (
     configured_model_filename,
     configured_model_path,
     configured_model_repo_id,
+    configured_model_revision,
+    configured_model_sha256,
     load_env_file,
 )
 from synarmo.context import ContextAssembler
@@ -58,6 +60,8 @@ class SynarmoEngine:
             model_path=configured_model_path(model_path),
             model_repo_id=None if explicit_model_path else configured_model_repo_id(),
             model_filename=configured_model_filename(model_path),
+            model_revision=None if explicit_model_path else configured_model_revision(),
+            model_sha256=None if explicit_model_path else configured_model_sha256(),
             profiles_dir=Path(profiles_dir),
             **overrides,
         )

@@ -5,6 +5,7 @@ struct SettingsView: View {
     @ObservedObject var composer: ComposeViewModel
     @Environment(\.dismiss) private var dismiss
     @State private var showingDeleteModelConfirmation = false
+    @State private var showingDeleteAllDataConfirmation = false
     @State private var contextPresetError: String?
 
     var body: some View {
@@ -83,6 +84,17 @@ struct SettingsView: View {
                             .foregroundStyle(.secondary)
                     }
                 }
+                Section("Privacy") {
+                    Text("Your typed text, suggestions, and saved contexts stay on this device. Synarmo downloads the on-device model from Hugging Face only when you choose Download Model. It does not include analytics, ads, accounts, or cloud sync.")
+                        .font(.footnote)
+                    Button("Delete All Local Data", role: .destructive) {
+                        showingDeleteAllDataConfirmation = true
+                    }
+                }
+                Section("Open-Source Licenses") {
+                    Text("Built with Llama. Synarmo uses llama.cpp (MIT License) and can use Llama 3.2 under the Llama 3.2 Community License. See the License section of the project README for license links and notices.")
+                        .font(.footnote)
+                }
             }
             .onChange(of: settings.value.unloadModelWhenIdle) { _ in
                 composer.updateIdleUnloadTimer(settings: settings.value)
@@ -105,6 +117,17 @@ struct SettingsView: View {
                 Button("Cancel", role: .cancel) {}
             } message: {
                 Text("This removes the model from this iPhone. The next time you need suggestions, downloading the model again may take some time.")
+            }
+            .alert("Delete all local data?", isPresented: $showingDeleteAllDataConfirmation) {
+                Button("Delete All Data", role: .destructive) {
+                    Task {
+                        await composer.deleteModel()
+                        settings.deleteAllData()
+                    }
+                }
+                Button("Cancel", role: .cancel) {}
+            } message: {
+                Text("This permanently removes the downloaded model, saved contexts, and settings from this iPhone.")
             }
         }
     }

@@ -1,4 +1,5 @@
 import Combine
+import CryptoKit
 import Foundation
 
 @MainActor
@@ -27,14 +28,22 @@ final class ModelDownloadService: ObservableObject {
 
     func restoreState() {
         guard let url = try? localModelURL else { return }
-        state = FileManager.default.fileExists(atPath: url.path) ? .downloaded(url) : .notDownloaded
+        guard FileManager.default.fileExists(atPath: url.path), isValidModel(at: url) else {
+            try? FileManager.default.removeItem(at: url)
+            state = .notDownloaded
+            return
+        }
+        state = .downloaded(url)
     }
 
     func download() async throws -> URL {
         let destination = try localModelURL
         if FileManager.default.fileExists(atPath: destination.path) {
-            state = .downloaded(destination)
-            return destination
+            if isValidModel(at: destination) {
+                state = .downloaded(destination)
+                return destination
+            }
+            try FileManager.default.removeItem(at: destination)
         }
         state = .downloading(progress: 0)
         do {
@@ -44,8 +53,14 @@ final class ModelDownloadService: ObservableObject {
             else {
                 throw URLError(.badServerResponse)
             }
+            guard isValidModel(at: temporaryURL) else {
+                throw URLError(.cannotDecodeContentData)
+            }
             try? FileManager.default.removeItem(at: destination)
             try FileManager.default.moveItem(at: temporaryURL, to: destination)
+            var values = URLResourceValues()
+            values.isExcludedFromBackup = true
+            try destination.setResourceValues(values)
             state = .downloaded(destination)
             return destination
         } catch {
@@ -60,5 +75,20 @@ final class ModelDownloadService: ObservableObject {
             try FileManager.default.removeItem(at: destination)
         }
         state = .notDownloaded
+    }
+
+    private func isValidModel(at url: URL) -> Bool {
+        guard (try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize).map(Int64.init) == ModelConfiguration.sizeBytes,
+              let handle = try? FileHandle(forReadingFrom: url)
+        else { return false }
+        defer { try? handle.close() }
+
+        var hasher = SHA256()
+        while true {
+            let chunk = (try? handle.read(upToCount: 1_048_576)) ?? Data()
+            guard !chunk.isEmpty else { break }
+            hasher.update(data: chunk)
+        }
+        return hasher.finalize().map { String(format: "%02x", $0) }.joined() == ModelConfiguration.sha256
     }
 }

@@ -1,5 +1,6 @@
 import sys
 import types
+from hashlib import sha256
 
 from synarmo.models.base import GenerationOptions
 from synarmo.models.llama_cpp_backend import LlamaCppBackend, _BatchedAutocompleteSession
@@ -14,31 +15,36 @@ def fake_llama_cpp_module(*, supports_gpu_offload: bool = False, model_layers: i
 
 def test_llama_cpp_backend_uses_from_pretrained_for_repo_model(tmp_path, monkeypatch) -> None:
     calls = {}
+    model = tmp_path / "llama.gguf"
+    model.write_bytes(b"pinned model")
 
     class FakeLlama:
-        @classmethod
-        def from_pretrained(cls, **kwargs):
+        def __init__(self, **kwargs):
             calls.update(kwargs)
-            return cls()
 
         def __call__(self, *args, **kwargs):
             return {"choices": [{"text": "hello"}]}
 
     fake_module = types.SimpleNamespace(Llama=FakeLlama, llama_cpp=fake_llama_cpp_module())
     monkeypatch.setitem(sys.modules, "llama_cpp", fake_module)
+    monkeypatch.setitem(
+        sys.modules,
+        "huggingface_hub",
+        types.SimpleNamespace(hf_hub_download=lambda **kwargs: str(model)),
+    )
 
     LlamaCppBackend(
         None,
         model_repo_id="hugging-quants/Llama-3.2-1B-Instruct-Q4_K_M-GGUF",
         model_filename="llama-3.2-1b-instruct-q4_k_m.gguf",
+        model_revision="immutable-revision",
+        model_sha256=sha256(model.read_bytes()).hexdigest(),
         models_cache_dir=tmp_path,
         n_ctx=1024,
     )
 
     assert calls == {
-        "repo_id": "hugging-quants/Llama-3.2-1B-Instruct-Q4_K_M-GGUF",
-        "filename": "llama-3.2-1b-instruct-q4_k_m.gguf",
-        "local_dir": str(tmp_path),
+        "model_path": str(model),
         "n_ctx": 1024,
         "n_gpu_layers": 0,
         "logits_all": True,

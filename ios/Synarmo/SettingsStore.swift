@@ -4,7 +4,7 @@ import Foundation
 @MainActor
 final class SettingsStore: ObservableObject {
     @Published var value: ComposeSettings {
-        didSet { save() }
+        didSet { if !isDeletingAllData { save() } }
     }
     @Published private(set) var contextPresets: [ContextPreset]
     @Published private(set) var activeContextPresetID: UUID?
@@ -13,6 +13,7 @@ final class SettingsStore: ObservableObject {
     private let contextPresetsKey = "context-presets-v1"
     private let activeContextPresetKey = "active-context-preset-v1"
     private let defaults: UserDefaults
+    private var isDeletingAllData = false
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
@@ -77,6 +78,17 @@ final class SettingsStore: ObservableObject {
         activeContextPresetID = nil
         defaults.removeObject(forKey: activeContextPresetKey)
         saveContextPresets()
+    }
+
+    func deleteAllData() {
+        isDeletingAllData = true
+        defaults.removeObject(forKey: key)
+        defaults.removeObject(forKey: contextPresetsKey)
+        defaults.removeObject(forKey: activeContextPresetKey)
+        value = .default
+        contextPresets = []
+        activeContextPresetID = nil
+        isDeletingAllData = false
     }
 
     private func saveContextPresets() {

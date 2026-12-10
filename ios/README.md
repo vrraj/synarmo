@@ -23,15 +23,19 @@ whether the model is responsive enough before adding more product features.
    target. Until then, the app clearly reports that on-device inference has
    not been linked; it never presents fake output as a model result.
 
-The default model URL is the same GGUF configuration used by the Python
-project. Before release, host or select a versioned, checksum-pinned model URL
-that you are licensed to distribute.
+The default model URL is pinned to Hugging Face revision
+`4d1423f9c6e3ed6b48b20b9bf9fcf8dee4f16cdb`. The app verifies the downloaded
+GGUF against SHA-256 `ac81ee4bf5b82d94f380a87fd48560254b970107a94b6f228b2a36991853af60`
+and its expected size before use. Redistributors remain responsible for
+confirming their right to distribute that artifact.
 
 ## What is persisted
 
 - Compose tuning and speech preferences: `UserDefaults`
 - Named context presets and the active preset: `UserDefaults`
 - Downloaded model: `Library/Application Support/Synarmo/Models/`
+
+The model is excluded from device backups because it can be downloaded again.
 
 Typed text and generated suggestions are not sent to a server by this app.
 

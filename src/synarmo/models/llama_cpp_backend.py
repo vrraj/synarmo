@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from hashlib import sha256
+import logging
 from heapq import nlargest
 from math import exp, log
 from pathlib import Path
@@ -17,6 +19,9 @@ from synarmo.infrastructure import collect_infrastructure_diagnostics
 from synarmo.models.base import GenerationOptions
 
 
+logger = logging.getLogger(__name__)
+
+
 class LlamaCppBackend:
     name = "llama-cpp"
 
@@ -26,6 +31,8 @@ class LlamaCppBackend:
         *,
         model_repo_id: str | None = None,
         model_filename: str | None = None,
+        model_revision: str | None = None,
+        model_sha256: str | None = None,
         models_cache_dir: Path | None = None,
         n_ctx: int = 2048,
         n_gpu_layers: int = 0,
@@ -51,10 +58,45 @@ class LlamaCppBackend:
         if model_repo_id:
             if not model_filename:
                 raise ValueError("SYNARMO_MODEL is required when SYNARMO_MODEL_REPO_ID is set")
-            self._llm = Llama.from_pretrained(
+            if not model_revision or not model_sha256:
+                raise ValueError(
+                    "SYNARMO_MODEL_REVISION and SYNARMO_MODEL_SHA256 are required "
+                    "when downloading a model from Hugging Face."
+                )
+            try:
+                from huggingface_hub import hf_hub_download
+            except ImportError as exc:
+                raise RuntimeError(
+                    "huggingface-hub is required for a configured Hugging Face model."
+                ) from exc
+            logger.info(
+                "Fetching Hugging Face model repo=%s revision=%s file=%s expected_sha256=%s",
+                model_repo_id,
+                model_revision,
+                model_filename,
+                model_sha256,
+            )
+            downloaded_path = Path(hf_hub_download(
                 repo_id=model_repo_id,
                 filename=model_filename,
+                revision=model_revision,
                 local_dir=str(models_cache_dir) if models_cache_dir else None,
+            ))
+            logger.info("Verifying downloaded model SHA-256 at %s", downloaded_path)
+            actual_sha256 = _file_sha256(downloaded_path)
+            if actual_sha256 != model_sha256:
+                logger.error(
+                    "Model SHA-256 verification failed expected=%s actual=%s",
+                    model_sha256,
+                    actual_sha256,
+                )
+                raise ValueError(
+                    f"Downloaded model checksum mismatch: expected {model_sha256}, got {actual_sha256}."
+                )
+            logger.info("Model SHA-256 verified: %s", actual_sha256)
+            self._configured_model_path = downloaded_path
+            self._llm = Llama(
+                model_path=str(downloaded_path),
                 n_ctx=n_ctx,
                 n_gpu_layers=n_gpu_layers,
                 logits_all=True,
@@ -110,7 +152,6 @@ class LlamaCppBackend:
             total_layers=total_layers,
         )
         return diagnostics
-
     def _model_path(self) -> Path | None:
         if self._configured_model_path is not None:
             return self._configured_model_path
@@ -524,6 +565,14 @@ class _BatchedAutocompleteSession:
 def _metadata_text(metadata: dict[object, object], key: str) -> str | None:
     value = metadata.get(key)
     return str(value) if value is not None else None
+
+
+def _file_sha256(path: Path) -> str:
+    digest = sha256()
+    with path.open("rb") as file:
+        for chunk in iter(lambda: file.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
 
 
 def _metadata_int(metadata: dict[object, object], key: str) -> int | None:

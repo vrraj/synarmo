@@ -10,6 +10,8 @@ from synarmo.config import (
     configured_model_filename,
     configured_model_path,
     configured_model_repo_id,
+    configured_model_revision,
+    configured_model_sha256,
     configured_models_cache,
     configured_temperature,
     configured_llama_verbose,
@@ -68,6 +70,14 @@ def test_configured_model_repo_id_reads_env(monkeypatch) -> None:
     )
 
     assert configured_model_repo_id() == "hugging-quants/Llama-3.2-1B-Instruct-Q4_K_M-GGUF"
+
+
+def test_configured_model_integrity_values_read_env(monkeypatch) -> None:
+    monkeypatch.setenv("SYNARMO_MODEL_REVISION", "immutable-revision")
+    monkeypatch.setenv("SYNARMO_MODEL_SHA256", "A" * 64)
+
+    assert configured_model_revision() == "immutable-revision"
+    assert configured_model_sha256() == "a" * 64
 
 
 def test_explicit_model_path_overrides_env_model_path(tmp_path, monkeypatch) -> None:

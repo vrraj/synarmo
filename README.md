@@ -131,6 +131,8 @@ SYNARMO_N_GPU_LAYERS=-1
 SYNARMO_LLAMA_VERBOSE=0
 SYNARMO_MODEL_REPO_ID=QuantFactory/Llama-3.2-1B-GGUF
 SYNARMO_MODEL=Llama-3.2-1B.Q4_K_M.gguf
+SYNARMO_MODEL_REVISION=4d1423f9c6e3ed6b48b20b9bf9fcf8dee4f16cdb
+SYNARMO_MODEL_SHA256=ac81ee4bf5b82d94f380a87fd48560254b970107a94b6f228b2a36991853af60
 ```
 
 For a GGUF file you downloaded yourself:
@@ -166,7 +168,7 @@ For a source checkout from the git repository:
 make model-ensure
 ```
 
->Both commands load the backend once, downloading the Hugging Face GGUF file if it is missing.
+>Both commands load the backend once, downloading the Hugging Face GGUF file at the pinned `SYNARMO_MODEL_REVISION` and verifying it against `SYNARMO_MODEL_SHA256` if it is missing.
 
 **Step 4 — Run with llama.cpp**
 
@@ -184,7 +186,7 @@ synarmo suggest "My goals" \
   --model-path ~/models/synarmo/Llama-3.2-1B.Q4_K_M.gguf
 ```
 
-> Any llama.cpp-compatible GGUF model works. To try another family such as Qwen, change `SYNARMO_MODEL_REPO_ID` and `SYNARMO_MODEL`, or point `SYNARMO_MODEL` at a local `.gguf` file.
+> Any llama.cpp-compatible GGUF model works. To try another family such as Qwen, change `SYNARMO_MODEL_REPO_ID`, `SYNARMO_MODEL`, `SYNARMO_MODEL_REVISION`, and `SYNARMO_MODEL_SHA256`, or point `SYNARMO_MODEL` at a local `.gguf` file.
 
 ---
 
@@ -341,7 +343,7 @@ suggestions = synarmo.predict(
 
 The engine loads the model once and reuses it for later predictions when used
 as an object or service. If `SYNARMO_MODEL_REPO_ID` is configured and the GGUF
-file is missing, this first load downloads the model before returning
+file is missing, this first load downloads and verifies the model before returning
 suggestions, which can take some time.
 
 After changing code or prompt text, restart any running `synarmo serve`
@@ -380,8 +382,8 @@ Check readiness from another terminal:
 curl http://127.0.0.1:8765/health
 ```
 
-If the configured Hugging Face model is missing, startup downloads it before
-`/health` is ready.
+If the configured Hugging Face model is missing, startup downloads and
+verifies it before `/health` is ready.
 
 #### Model lifecycle
 
@@ -865,6 +867,25 @@ docs/
 ## License
 
 MIT License - see LICENSE file for details.
+
+## Third-Party Model and Runtime Licenses
+
+**Built with Llama.** Synarmo can use optional third-party components; their
+licenses are separate from Synarmo's MIT License.
+
+- **llama.cpp** powers optional local GGUF inference and is licensed under the
+  [MIT License](https://github.com/ggml-org/llama.cpp/blob/master/LICENSE).
+- **Llama 3.2** model materials are governed by Meta's
+  [Llama 3.2 Community License](https://www.llama.com/llama3_2/license/) and
+  [Acceptable Use Policy](https://www.llama.com/llama3_2/use-policy/).
+
+The optional default model is `Llama-3.2-1B.Q4_K_M.gguf` from
+[QuantFactory/Llama-3.2-1B-GGUF](https://huggingface.co/QuantFactory/Llama-3.2-1B-GGUF),
+pinned to revision `4d1423f9c6e3ed6b48b20b9bf9fcf8dee4f16cdb` with SHA-256
+`ac81ee4bf5b82d94f380a87fd48560254b970107a94b6f228b2a36991853af60`.
+The GGUF itself is intentionally not committed to this repository. Anyone who
+redistributes it, or a product containing it, is responsible for complying with
+the applicable Llama license, notices, and acceptable-use requirements.
 
 ## Contributing
 

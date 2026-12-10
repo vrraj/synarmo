@@ -98,5 +98,8 @@ protocol SuggestionEngine: Sendable {
 
 enum ModelConfiguration {
     static let filename = "Llama-3.2-1B.Q4_K_M.gguf"
-    static let downloadURL = URL(string: "https://huggingface.co/QuantFactory/Llama-3.2-1B-GGUF/resolve/main/Llama-3.2-1B.Q4_K_M.gguf")!
+    static let revision = "4d1423f9c6e3ed6b48b20b9bf9fcf8dee4f16cdb"
+    static let sha256 = "ac81ee4bf5b82d94f380a87fd48560254b970107a94b6f228b2a36991853af60"
+    static let sizeBytes: Int64 = 807_690_208
+    static let downloadURL = URL(string: "https://huggingface.co/QuantFactory/Llama-3.2-1B-GGUF/resolve/\(revision)/\(filename)")!
 }

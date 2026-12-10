@@ -15,6 +15,12 @@ LOCAL_MODELS_CACHE_ENV = "LOCAL_MODELS_CACHE"
 MODEL_ENV = "SYNARMO_MODEL"
 MODEL_PATH_ENV = "SYNARMO_MODEL_PATH"
 MODEL_REPO_ID_ENV = "SYNARMO_MODEL_REPO_ID"
+MODEL_REVISION_ENV = "SYNARMO_MODEL_REVISION"
+MODEL_SHA256_ENV = "SYNARMO_MODEL_SHA256"
+PINNED_LLAMA_3_2_1B_REPO = "QuantFactory/Llama-3.2-1B-GGUF"
+PINNED_LLAMA_3_2_1B_FILENAME = "Llama-3.2-1B.Q4_K_M.gguf"
+PINNED_LLAMA_3_2_1B_REVISION = "4d1423f9c6e3ed6b48b20b9bf9fcf8dee4f16cdb"
+PINNED_LLAMA_3_2_1B_SHA256 = "ac81ee4bf5b82d94f380a87fd48560254b970107a94b6f228b2a36991853af60"
 MAX_SUGGESTIONS_ENV = "SYNARMO_MAX_SUGGESTIONS"
 MAX_TOKENS_ENV = "SYNARMO_MAX_TOKENS"
 MAX_SUGGESTION_WORDS_ENV = "SYNARMO_MAX_SUGGESTION_WORDS"
@@ -77,6 +83,26 @@ def configured_model_filename(model_path: str | Path | None = None) -> str | Non
 def configured_model_repo_id() -> str | None:
     value = os.getenv(MODEL_REPO_ID_ENV)
     return value.strip() if value and value.strip() else None
+
+
+def configured_model_revision() -> str | None:
+    value = os.getenv(MODEL_REVISION_ENV)
+    if value and value.strip():
+        return value.strip()
+    return _pinned_model_value(PINNED_LLAMA_3_2_1B_REVISION)
+
+
+def configured_model_sha256() -> str | None:
+    value = os.getenv(MODEL_SHA256_ENV)
+    if value and value.strip():
+        return value.strip().lower()
+    return _pinned_model_value(PINNED_LLAMA_3_2_1B_SHA256)
+
+
+def _pinned_model_value(value: str) -> str | None:
+    if configured_model_repo_id() != PINNED_LLAMA_3_2_1B_REPO:
+        return None
+    return value if configured_model_filename() == PINNED_LLAMA_3_2_1B_FILENAME else None
 
 
 def _env_model() -> Path | None:
@@ -159,6 +185,8 @@ class SynarmoConfig:
     model_path: Path | None = None
     model_repo_id: str | None = None
     model_filename: str | None = None
+    model_revision: str | None = None
+    model_sha256: str | None = None
     models_cache_dir: Path = field(default_factory=configured_models_cache)
     profile: str = "default"
     max_suggestions: int = field(default_factory=configured_max_suggestions)
@@ -200,6 +228,11 @@ class SynarmoConfig:
             raise ValueError("logprob_pool must be between 1 and 50")
         if self.n_gpu_layers < -1:
             raise ValueError("n_gpu_layers must be -1 or greater")
+        if self.model_sha256 is not None and (
+            len(self.model_sha256) != 64
+            or any(character not in "0123456789abcdef" for character in self.model_sha256.lower())
+        ):
+            raise ValueError("model_sha256 must be a 64-character lowercase SHA-256 hex digest")
 
     def resolved_profile_dir(self) -> Path:
         return self.profiles_dir.expanduser().resolve() / self.profile

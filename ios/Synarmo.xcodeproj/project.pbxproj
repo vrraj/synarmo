@@ -21,6 +21,7 @@
 		10000000000000000000000D /* Vendor/llama.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = 200000000000000000000010 /* Vendor/llama.xcframework */; };
 		10000000000000000000000E /* Vendor/llama.xcframework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 200000000000000000000010 /* Vendor/llama.xcframework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		10000000000000000000000F /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000011 /* Assets.xcassets */; };
+		100000000000000000000010 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000012 /* PrivacyInfo.xcprivacy */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -65,6 +66,7 @@
 		20000000000000000000000F /* SynarmoTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; path = SynarmoTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		200000000000000000000010 /* Vendor/llama.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; path = Vendor/llama.xcframework; sourceTree = "<group>"; };
 		200000000000000000000011 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		200000000000000000000012 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Supporting/PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -112,6 +114,7 @@
 				20000000000000000000000A /* SpeechService.swift */,
 				200000000000000000000011 /* Assets.xcassets */,
 				20000000000000000000000B /* Supporting/Info.plist */,
+				200000000000000000000012 /* PrivacyInfo.xcprivacy */,
 			);
 			path = Synarmo;
 			sourceTree = "<group>";
@@ -214,6 +217,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				10000000000000000000000F /* Assets.xcassets in Resources */,
+				100000000000000000000010 /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
