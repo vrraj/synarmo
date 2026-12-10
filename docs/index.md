@@ -8,24 +8,18 @@ description: "A local-first, low-latency auto-suggest engine for personalized ne
 
 <img src="https://raw.githubusercontent.com/vrraj/synarmo/main/assets/synarmo-app-icon.png" alt="Synarmo app icon" width="100" align="left" style="margin-right: 20px;">
 
-**Synarmo** (derived from *synarmozo* — "to fit together, to join closely") is a
-local-first, low-latency auto-suggest engine and Python package for
-personalized next-word and short-phrase predictions across messaging, chat, and
-assistive typing workflows. It combines context-aware local inference, voice
-output APIs, and llama.cpp/GGUF support for swappable local models. A native
-iPhone app in `ios/` brings the same on-device suggestions to iOS.
+**Synarmo** (*from synarmozo — "to join closely"*) is a local-first auto-suggest
+engine tuned for fast next-word and short-phrase completions in messaging and
+assistive typing.
 
-Use it to embed short type-ahead suggestions in Python apps, run a local
-REST/WebSocket suggestion service, test auto-suggest behavior in a browser
-`/ui`, and evaluate different local GGUF models through llama.cpp.
+- **Flexible deployment:** Embed in Python, run a local REST/WebSocket server,
+  or test directly in the browser `/ui`.
+- **Swappable local models:** Run and benchmark quantized GGUF models locally
+  via `llama.cpp`.
+- **Optional voice output:** Speak composed messages aloud in one click via
+  instant Browser TTS or OpenAI TTS.
 
 > **Explore:** [GitHub](https://github.com/vrraj/synarmo) · [PyPI](https://pypi.org/project/synarmo/) · [iOS App](https://github.com/vrraj/synarmo/tree/main/ios#readme)
-
-It also includes optional **speech output** for the full text being composed:
-instant on-device Browser TTS or server-side OpenAI TTS. This lets a user
-communicate their complete typed message at the click of a button.
-
-> Local-first next-word and next-phrase suggestions tuned for short completions.
 
 <video src="https://raw.githubusercontent.com/vrraj/synarmo/main/assets/synarmo-auto-suggest.mp4"
        poster="https://raw.githubusercontent.com/vrraj/synarmo/main/assets/synarmo-context-aware-auto-suggest-voice.png"
