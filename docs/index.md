@@ -6,18 +6,6 @@ description: "A local-first, low-latency auto-suggest engine for personalized ne
 
 # Synarmo
 
-<p align="left">
-  <a href="https://pypi.org/project/synarmo/">
-    <img src="https://img.shields.io/pypi/v/synarmo?color=3776ab&logo=pypi&logoColor=white" alt="PyPI - Version">
-  </a>
-  <a href="https://github.com/vrraj/synarmo/releases">
-    <img src="https://img.shields.io/github/v/release/vrraj/synarmo?label=github%20release&color=0f172a&logo=github" alt="GitHub Release">
-  </a>
-  <a href="https://github.com/vrraj/synarmo/actions/workflows/ci.yml">
-    <img src="https://github.com/vrraj/synarmo/actions/workflows/ci.yml/badge.svg" alt="CI Status">
-  </a>
-</p>
-
 <img src="https://raw.githubusercontent.com/vrraj/synarmo/main/assets/synarmo-app-icon.png" alt="Synarmo app icon" width="100" align="left" style="margin-right: 20px;">
 
 **Synarmo** (derived from *synarmozo* — "to fit together, to join closely") is a
@@ -30,6 +18,8 @@ iPhone app in `ios/` brings the same on-device suggestions to iOS.
 Use it to embed short type-ahead suggestions in Python apps, run a local
 REST/WebSocket suggestion service, test auto-suggest behavior in a browser
 `/ui`, and evaluate different local GGUF models through llama.cpp.
+
+> **Explore:** [GitHub](https://github.com/vrraj/synarmo) · [PyPI](https://pypi.org/project/synarmo/) · [iOS App](https://github.com/vrraj/synarmo/tree/main/ios#readme)
 
 It also includes optional **speech output** for the full text being composed:
 instant on-device Browser TTS or server-side OpenAI TTS. This lets a user
