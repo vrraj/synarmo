@@ -27,7 +27,11 @@ communicate their complete typed message at the click of a button.
 
 > Local-first next-word and next-phrase suggestions tuned for short completions.
 
-![Synarmo context-aware auto-suggest UI](https://raw.githubusercontent.com/vrraj/synarmo/main/assets/synarmo-context-aware-auto-suggest-voice.png)
+<video src="https://raw.githubusercontent.com/vrraj/synarmo/main/assets/synarmo-auto-suggest.mp4"
+       poster="https://raw.githubusercontent.com/vrraj/synarmo/main/assets/synarmo-context-aware-auto-suggest-voice.png"
+       autoplay muted loop playsinline controls width="100%">
+  <a href="https://raw.githubusercontent.com/vrraj/synarmo/main/assets/synarmo-auto-suggest.mp4">Watch the Synarmo auto-suggest demo</a>
+</video>
 
 ## Why this exists
 
