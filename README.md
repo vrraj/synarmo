@@ -868,6 +868,21 @@ docs/
   ARCHITECTURE.md
 ```
 
+## Documentation & Links
+
+### Packages
+
+* [GitHub Repository](https://github.com/vrraj/synarmo)
+* [PyPI Package](https://pypi.org/project/synarmo/)
+
+### Documentation
+
+* [Architecture](docs/ARCHITECTURE.md)
+* [API Reference](docs/api-reference.md)
+* [Usage Guide](docs/usage-guide.md)
+* [Deployment Guide](docs/DEPLOYMENT.md)
+* [iOS App](ios/README.md) — [llama.cpp Integration](ios/Docs/llama-cpp-integration.md)
+
 ## License
 
 MIT License - see LICENSE file for details.

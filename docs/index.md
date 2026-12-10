@@ -277,12 +277,18 @@ The Python implementation is also the reference shape for future applications,
 including desktop clients, browser integrations, keyboards, and mobile apps
 that use the same prompt, memory, ranking, and service contracts.
 
-## Links
+## Documentation & Links
 
-- [GitHub Repository](https://github.com/vrraj/synarmo)
-- [PyPI Package](https://pypi.org/project/synarmo/)
-- [Full README](https://github.com/vrraj/synarmo#readme)
-- [API Reference](api-reference.html)
-- [Usage Guide](usage-guide.html)
-- [Deployment Guide](DEPLOYMENT.html)
-- [Architecture](ARCHITECTURE.html)
+### Packages
+
+* [GitHub Repository](https://github.com/vrraj/synarmo)
+* [PyPI Package](https://pypi.org/project/synarmo/)
+
+### Documentation
+
+* [Full README](https://github.com/vrraj/synarmo#readme)
+* [API Reference](api-reference.html)
+* [Usage Guide](usage-guide.html)
+* [Deployment Guide](DEPLOYMENT.html)
+* [Architecture](ARCHITECTURE.html)
+* [iOS App](https://github.com/vrraj/synarmo/tree/main/ios#readme)
