@@ -4,9 +4,9 @@
 [![PyPI - Version](https://img.shields.io/pypi/v/synarmo?color=3776ab&logo=pypi&logoColor=white)](https://pypi.org/project/synarmo/)
 [![GitHub Release](https://img.shields.io/github/v/release/vrraj/synarmo?label=github%20release&color=0f172a&logo=github)](https://github.com/vrraj/synarmo/releases)
 
-<img src="assets/synarmo-app-icon.png" alt="Synarmo app icon" width="140" align="left">
+<img src="assets/synarmo-app-icon.png" alt="Synarmo app icon" width="100" align="left">
 
-Synarmo (derived from *synarmozo* — "to fit together, to join closely") is a
+**Synarmo** (derived from *synarmozo* — "to fit together, to join closely") is a
 local-first, low-latency auto-suggest engine and Python package for
 personalized next-word and short-phrase predictions across messaging, chat, and
 assistive typing workflows. It combines **context-aware local inference**, voice
