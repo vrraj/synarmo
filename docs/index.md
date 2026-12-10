@@ -135,12 +135,15 @@ SYNARMO_N_GPU_LAYERS=-1
 SYNARMO_LLAMA_VERBOSE=0
 SYNARMO_MODEL_REPO_ID=QuantFactory/Llama-3.2-1B-GGUF
 SYNARMO_MODEL=Llama-3.2-1B.Q4_K_M.gguf
+SYNARMO_MODEL_REVISION=4d1423f9c6e3ed6b48b20b9bf9fcf8dee4f16cdb
+SYNARMO_MODEL_SHA256=ac81ee4bf5b82d94f380a87fd48560254b970107a94b6f228b2a36991853af60
 ```
 
 When the `llama-cpp` backend starts, Synarmo checks `LOCAL_MODELS_CACHE` and
-downloads `SYNARMO_MODEL` from `SYNARMO_MODEL_REPO_ID` if the GGUF file is
-missing. The first real request can take longer while the model downloads and
-loads; later runs reuse the cached file.
+downloads `SYNARMO_MODEL` from `SYNARMO_MODEL_REPO_ID` at the pinned
+`SYNARMO_MODEL_REVISION` if the GGUF file is missing, verifying the download
+against `SYNARMO_MODEL_SHA256`. The first real request can take longer while
+the model downloads and loads; later runs reuse the cached file.
 
 ## CPU/GPU support
 

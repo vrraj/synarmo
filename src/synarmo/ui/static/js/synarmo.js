@@ -2,6 +2,7 @@ const typedText = document.getElementById("typed-text");
 const contextText = document.getElementById("context-text");
 const suggestBtn = document.getElementById("suggest-btn");
 const voiceBtn = document.getElementById("voice-btn");
+const lastInferenceTime = document.getElementById("last-inference-time");
 const clearBtn = document.getElementById("clear-btn");
 const suggestionsList = document.getElementById("suggestions-list");
 const suggestionStatus = document.getElementById("suggestion-status");
@@ -18,12 +19,92 @@ const tokenRecommendation = document.getElementById("token-recommendation");
 const temperatureInput = document.getElementById("temperature");
 const topPInput = document.getElementById("top-p");
 const logprobPoolInput = document.getElementById("logprob-pool");
+const autocompleteStrategyInput = document.getElementById("autocomplete-strategy");
 const suggestOnSpacebarInput = document.getElementById("suggest-on-spacebar");
 const voiceBackendInput = document.getElementById("voice-backend");
 const infrastructureMetrics = document.getElementById("infrastructure-metrics");
 const refreshInfrastructureBtn = document.getElementById("refresh-infrastructure-btn");
+const composeTab = document.getElementById("compose-tab");
+const contextsTab = document.getElementById("contexts-tab");
+const composeTabButton = document.getElementById("compose-tab-button");
+const contextsTabButton = document.getElementById("contexts-tab-button");
+const contextPresetSelect = document.getElementById("context-preset-select");
+const contextPresetName = document.getElementById("context-preset-name");
+const contextPresetText = document.getElementById("context-preset-text");
+const useContextPresetBtn = document.getElementById("use-context-preset-btn");
+const saveContextPresetBtn = document.getElementById("save-context-preset-btn");
+const activeContextLabel = document.getElementById("active-context-label");
 let requestId = 0;
 let lastSuggestionRequestText = "";
+let contextPresets = [];
+let lastSpokenText = "";
+let speakBuffer = "";
+let activeAudio = null;
+let voicePlaybackId = 0;
+
+function showTab(name) {
+  const contextsVisible = name === "contexts";
+  composeTab.hidden = contextsVisible;
+  contextsTab.hidden = !contextsVisible;
+  composeTabButton.classList.toggle("is-active", !contextsVisible);
+  contextsTabButton.classList.toggle("is-active", contextsVisible);
+  composeTabButton.setAttribute("aria-selected", String(!contextsVisible));
+  contextsTabButton.setAttribute("aria-selected", String(contextsVisible));
+}
+
+function selectedContextPreset() {
+  return contextPresets.find((item) => item.name === contextPresetSelect.value);
+}
+
+function renderContextPresets() {
+  const selected = contextPresetSelect.value;
+  contextPresetSelect.innerHTML = '<option value="">Select a preset</option>';
+  contextPresets.forEach((preset) => {
+    const option = document.createElement("option");
+    option.value = preset.name;
+    option.textContent = preset.name;
+    contextPresetSelect.appendChild(option);
+  });
+  contextPresetSelect.value = contextPresets.some((item) => item.name === selected) ? selected : "";
+}
+
+async function loadContextPresets() {
+  const response = await fetch("/contexts");
+  if (!response.ok) throw new Error(`Could not load contexts (${response.status}).`);
+  const data = await response.json();
+  contextPresets = data.contexts || [];
+  renderContextPresets();
+}
+
+function copySelectedContextToCompose() {
+  const preset = selectedContextPreset();
+  if (!preset) return;
+  contextText.value = preset.text;
+  activeContextLabel.textContent = `• ${preset.name}`;
+  showTab("compose");
+}
+
+async function saveContextPreset() {
+  const name = contextPresetName.value.trim();
+  const text = contextPresetText.value.trim();
+  if (!name || !text) {
+    setError("Enter a preset name and context before saving.");
+    return;
+  }
+  const response = await fetch(`/contexts/${encodeURIComponent(name)}`, {
+    method: "PUT",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ name, text }),
+  });
+  if (!response.ok) {
+    const error = await response.json().catch(() => ({}));
+    setError(error.detail || "Could not save the context preset.");
+    return;
+  }
+  await loadContextPresets();
+  contextPresetSelect.value = name;
+  setError("");
+}
 
 function updateCount() {
   const count = typedText.value.length;
@@ -64,7 +145,13 @@ function setLoading(isLoading) {
 }
 
 function stopVoice() {
+  voicePlaybackId += 1;
   window.speechSynthesis?.cancel();
+  if (activeAudio) {
+    URL.revokeObjectURL(activeAudio.src);
+    activeAudio.pause();
+    activeAudio = null;
+  }
   voiceBtn.textContent = "Speak";
   voiceBtn.setAttribute("aria-pressed", "false");
 }
@@ -73,18 +160,61 @@ function speakInBrowser(text) {
   if (!("speechSynthesis" in window)) {
     throw new Error("Browser text-to-speech is not available.");
   }
-  stopVoice();
+  window.speechSynthesis.cancel();
+  const playbackId = ++voicePlaybackId;
   const utterance = new SpeechSynthesisUtterance(text);
-  utterance.onend = stopVoice;
-  utterance.onerror = stopVoice;
+  utterance.onend = () => {
+    if (playbackId === voicePlaybackId) stopVoice();
+  };
+  utterance.onerror = () => {
+    if (playbackId === voicePlaybackId) stopVoice();
+  };
   voiceBtn.textContent = "Stop speaking";
   voiceBtn.setAttribute("aria-pressed", "true");
   window.speechSynthesis.speak(utterance);
 }
 
+function nextSpeakBuffer(currentText) {
+  if (currentText === lastSpokenText && speakBuffer) {
+    return speakBuffer;
+  }
+  if (currentText.startsWith(lastSpokenText)) {
+    const appendedText = currentText.slice(lastSpokenText.length).trim();
+    if (appendedText) {
+      speakBuffer = appendedText;
+      return appendedText;
+    }
+  }
+  // An edit or deletion may be a correction, so speak the whole revised text.
+  speakBuffer = currentText;
+  return currentText;
+}
+
+function resetSpeechBuffer() {
+  lastSpokenText = "";
+  speakBuffer = "";
+}
+
+async function playAudio(audio) {
+  const playbackId = ++voicePlaybackId;
+  const audioURL = audio.src;
+  activeAudio = audio;
+  audio.onended = () => {
+    URL.revokeObjectURL(audioURL);
+    if (playbackId === voicePlaybackId) stopVoice();
+  };
+  audio.onerror = () => {
+    URL.revokeObjectURL(audioURL);
+    if (playbackId === voicePlaybackId) stopVoice();
+  };
+  voiceBtn.textContent = "Stop speaking";
+  voiceBtn.setAttribute("aria-pressed", "true");
+  await audio.play();
+}
+
 async function speakTypedText() {
-  const text = typedText.value.trim();
-  if (!text) {
+  const currentText = typedText.value.trim();
+  if (!currentText) {
     setError("Enter typed text before speaking.");
     return;
   }
@@ -92,6 +222,7 @@ async function speakTypedText() {
     stopVoice();
     return;
   }
+  const text = nextSpeakBuffer(currentText);
 
   setError("");
   voiceBtn.disabled = true;
@@ -111,13 +242,15 @@ async function speakTypedText() {
       if (data.backend !== "browser") {
         throw new Error("Voice service did not return playable audio.");
       }
+      lastSpokenText = currentText;
       speakInBrowser(data.text);
       return;
     }
     const audio = new Audio(URL.createObjectURL(await response.blob()));
-    audio.onended = () => URL.revokeObjectURL(audio.src);
-    await audio.play();
+    await playAudio(audio);
+    lastSpokenText = currentText;
   } catch (error) {
+    stopVoice();
     setError(error.message || "Unable to generate voice output.");
   } finally {
     voiceBtn.disabled = false;
@@ -233,6 +366,9 @@ async function fetchSuggestions(textOverride) {
   }
 
   const currentRequest = ++requestId;
+  let completedStrategy = "";
+  let fallbackReason = "";
+  const inferenceStartedAt = performance.now();
   lastSuggestionRequestText = requestText;
   setError("");
   setLoading(true);
@@ -249,6 +385,7 @@ async function fetchSuggestions(textOverride) {
         temperature: numberValue(temperatureInput, 0.5),
         top_p: numberValue(topPInput, 0.95),
         logprob_pool: numberValue(logprobPoolInput, 24),
+        strategy: autocompleteStrategyInput.value,
       }),
     });
     if (!response.ok) {
@@ -259,6 +396,13 @@ async function fetchSuggestions(textOverride) {
       return;
     }
     const firstResult = (data.results || [])[0] || {};
+    const inferenceMs = typeof data.inference_ms === "number"
+      ? data.inference_ms
+      : performance.now() - inferenceStartedAt;
+    const totalMs = performance.now() - inferenceStartedAt;
+    lastInferenceTime.textContent = `Last inference: ${inferenceMs.toFixed(1)} ms · total: ${totalMs.toFixed(1)} ms`;
+    completedStrategy = firstResult.strategy || "sequential";
+    fallbackReason = firstResult.fallback_reason || "";
     const candidates = firstResult.candidates || [];
     renderSuggestions(
       candidates.map((candidate) => candidate.text),
@@ -272,6 +416,14 @@ async function fetchSuggestions(textOverride) {
   } finally {
     if (currentRequest === requestId) {
       setLoading(false);
+      if (completedStrategy) {
+        suggestionStatus.textContent = fallbackReason
+          ? `Sequential fallback: ${fallbackReason}`
+          : completedStrategy === "batch_speculative"
+          ? "Batch speculative"
+          : "Sequential";
+        suggestionStatus.title = fallbackReason;
+      }
     }
   }
 }
@@ -391,6 +543,7 @@ suggestBtn.addEventListener("click", () => fetchSuggestions());
 voiceBtn.addEventListener("click", speakTypedText);
 clearBtn.addEventListener("click", () => {
   stopVoice();
+  resetSpeechBuffer();
   typedText.value = "";
   suggestionsList.innerHTML = '<div class="muted">Type something to begin</div>';
   lastSuggestionRequestText = "";
@@ -402,7 +555,17 @@ typedText.addEventListener("input", maybeSuggestAfterSpace);
 candidateWordsInput.addEventListener("input", updateTokenRecommendation);
 candidateTokensInput.addEventListener("input", updateTokenRecommendation);
 refreshInfrastructureBtn.addEventListener("click", checkHealth);
+composeTabButton.addEventListener("click", () => showTab("compose"));
+contextsTabButton.addEventListener("click", () => showTab("contexts"));
+contextPresetSelect.addEventListener("change", () => {
+  const preset = selectedContextPreset();
+  contextPresetName.value = preset?.name || "";
+  contextPresetText.value = preset?.text || "";
+});
+useContextPresetBtn.addEventListener("click", copySelectedContextToCompose);
+saveContextPresetBtn.addEventListener("click", saveContextPreset);
 
 updateCount();
 updateTokenRecommendation();
 checkHealth();
+loadContextPresets().catch((error) => setError(error.message || "Could not load contexts."));

@@ -40,7 +40,7 @@ Synarmo is intended to be used as:
 - integration surfaces for other applications through REST and WebSocket
 - an interactive browser `/ui` for testing and tuning API calls with context and parameters
 - a llama.cpp/GGUF-backed engine that can run on CPU or supported GPUs such as Apple Metal, with model and GPU-layer settings controlled through `.env`
-- a voice-assisted compose UI: the **Speak** button reads the complete typed text through Browser TTS or optional OpenAI TTS
+- a voice-assisted compose UI: the **Speak** button voices newly appended text, and repeats that text until the message changes, through Browser TTS or optional OpenAI TTS
 
 The primary path uses a local GGUF model for inference through llama.cpp. For no-model verification checks of package install, CLI, service, or UI wiring, see
 [Mock Mode](#mock-mode).
@@ -131,6 +131,8 @@ SYNARMO_N_GPU_LAYERS=-1
 SYNARMO_LLAMA_VERBOSE=0
 SYNARMO_MODEL_REPO_ID=QuantFactory/Llama-3.2-1B-GGUF
 SYNARMO_MODEL=Llama-3.2-1B.Q4_K_M.gguf
+SYNARMO_MODEL_REVISION=4d1423f9c6e3ed6b48b20b9bf9fcf8dee4f16cdb
+SYNARMO_MODEL_SHA256=ac81ee4bf5b82d94f380a87fd48560254b970107a94b6f228b2a36991853af60
 ```
 
 For a GGUF file you downloaded yourself:
@@ -166,7 +168,7 @@ For a source checkout from the git repository:
 make model-ensure
 ```
 
->Both commands load the backend once, downloading the Hugging Face GGUF file if it is missing.
+>Both commands load the backend once, downloading the Hugging Face GGUF file at the pinned `SYNARMO_MODEL_REVISION` and verifying it against `SYNARMO_MODEL_SHA256` if it is missing.
 
 **Step 4 — Run with llama.cpp**
 
@@ -184,7 +186,7 @@ synarmo suggest "My goals" \
   --model-path ~/models/synarmo/Llama-3.2-1B.Q4_K_M.gguf
 ```
 
-> Any llama.cpp-compatible GGUF model works. To try another family such as Qwen, change `SYNARMO_MODEL_REPO_ID` and `SYNARMO_MODEL`, or point `SYNARMO_MODEL` at a local `.gguf` file.
+> Any llama.cpp-compatible GGUF model works. To try another family such as Qwen, change `SYNARMO_MODEL_REPO_ID`, `SYNARMO_MODEL`, `SYNARMO_MODEL_REVISION`, and `SYNARMO_MODEL_SHA256`, or point `SYNARMO_MODEL` at a local `.gguf` file.
 
 ---
 
@@ -341,7 +343,7 @@ suggestions = synarmo.predict(
 
 The engine loads the model once and reuses it for later predictions when used
 as an object or service. If `SYNARMO_MODEL_REPO_ID` is configured and the GGUF
-file is missing, this first load downloads the model before returning
+file is missing, this first load downloads and verifies the model before returning
 suggestions, which can take some time.
 
 After changing code or prompt text, restart any running `synarmo serve`
@@ -380,8 +382,8 @@ Check readiness from another terminal:
 curl http://127.0.0.1:8765/health
 ```
 
-If the configured Hugging Face model is missing, startup downloads it before
-`/health` is ready.
+If the configured Hugging Face model is missing, startup downloads and
+verifies it before `/health` is ready.
 
 #### Model lifecycle
 
@@ -470,7 +472,51 @@ lets you:
   top-p, and logprob pool
 - inspect how the service responds
 
-#### Compose Parameters
+#### Typing and request behavior
+
+With **Auto - Suggest on Spacebar** enabled, the browser UI requests suggestions
+after a newly typed space. If a newer request is made before an earlier one
+returns, the UI ignores the earlier response and only displays the latest
+result. The service still completes the earlier inference request; it is not
+actively cancelled by the browser UI.
+
+#### Context presets
+
+The **Contexts** tab stores reusable named situations in
+[`contexts.yaml`](contexts.yaml) in the directory where the service starts.
+Select a preset to copy it into Compose, then edit the Compose context freely
+for the current request. Those Compose edits do not overwrite the preset; use
+**Save Preset** in the Contexts tab to create or explicitly update one.
+
+Each entry uses a simple quoted `name` and `text` pair:
+
+```yaml
+contexts:
+  - name: "Doctor's office"
+    text: "At a medical appointment, asking for help."
+```
+
+### Native iOS compose behavior
+
+The native iOS app in [`ios/`](ios/) is separate from the Python service and
+browser UI. Its compose view uses the following type-ahead behavior:
+
+- A newly typed space schedules a suggestion request after 250 ms, using the
+  complete text up to that point.
+- Any additional text typed while inference is running immediately cancels the
+  active on-device llama.cpp prediction. The next request uses the latest text,
+  and stale results are never shown.
+- Suggestion buttons wrap within the available iPhone width with compact
+  spacing.
+- The downloaded model can be deleted from **Settings**. It can also be
+  unloaded from memory after a configurable idle period (10 minutes by
+  default) while remaining on device for a later, download-free reload.
+
+These cancellation and idle-unload behaviors are currently specific to the
+native iOS app; the browser UI/service keeps its model loaded until the service
+process exits, as described in [Model lifecycle](#model-lifecycle).
+
+### Compose Parameters
 
 When testing an installed package or the browser UI, these startup defaults can
 come from `.env`. UI changes still apply to the current browser request; edit
@@ -520,7 +566,8 @@ at the installed library's defaults.
 | `SYNARMO_TOP_P` | Top P |
 | `SYNARMO_LOGPROB_POOL` | Logprobs |
 
-The key v0.1.0 auto-suggest advantage is an intentionally two-stage flow:
+The legacy `engine.suggest()`, REST `/suggest`, and WebSocket `/ws/suggest`
+paths use an intentionally two-stage flow:
 
 1. **Rank likely first-word starters with logprobs.** llama.cpp performs a
    one-token probe with `logprobs` enabled. Synarmo passes the configured
@@ -533,11 +580,44 @@ The key v0.1.0 auto-suggest advantage is an intentionally two-stage flow:
 
 Finally, Synarmo trims each completion to `Words` before displaying it.
 
+#### Legacy sequential KV-cache behavior
+
+The legacy sequential auto-suggest path makes separate high-level
+`llama-cpp-python` completion calls: one next-token logprob probe, followed by
+one short completion call for each selected starter. Synarmo supplies the full
+prompt again for each call; it does **not** directly call llama.cpp's low-level
+KV-cache copy, remove, or sequence APIs.
+
+Within the same loaded `Llama` instance, llama-cpp-python can detect the shared
+token prefix (`context + typed text`) between those calls. When it does, it
+reuses the matching prefix KV entries and removes or re-evaluates only the
+suffix that differs between suggestions. Conceptually, the work is:
+
+```text
+base prompt KV
+├─ complete starter A
+├─ return to the matching base prefix, then complete starter B
+└─ return to the matching base prefix, then complete starter C
+```
+
+This reuse is an internal llama-cpp-python optimization, not an explicit
+Synarmo cache-management contract. The code therefore must remain correct even
+when the library cannot reuse a prefix and needs to evaluate the supplied prompt
+again.
+
+#### Browser batch-speculative experiment
+
+The browser `/ui` offers **Batch speculative** as an experimental direct-KV
+path. It explicitly creates a base sequence and candidate branch sequences for
+latency testing. The normal **Sequential** UI setting continues to use the
+established high-level completion path described above.
+
 #### How The Auto-suggest Flow Works
 
-With the llama.cpp backend, this same auto-suggest flow powers
+With the llama.cpp backend, the legacy auto-suggest flow powers
 `synarmo.predict()`, `engine.suggest()`, REST `/suggest`, WebSocket
-`/ws/suggest`, and the browser `/ui`.
+`/ws/suggest`, and the browser `/ui` Sequential setting. The browser also
+offers the experimental batch-speculative option described above.
 
 Suppose the current text is:
 
@@ -787,6 +867,25 @@ docs/
 ## License
 
 MIT License - see LICENSE file for details.
+
+## Third-Party Model and Runtime Licenses
+
+**Built with Llama.** Synarmo can use optional third-party components; their
+licenses are separate from Synarmo's MIT License.
+
+- **llama.cpp** powers optional local GGUF inference and is licensed under the
+  [MIT License](https://github.com/ggml-org/llama.cpp/blob/master/LICENSE).
+- **Llama 3.2** model materials are governed by Meta's
+  [Llama 3.2 Community License](https://www.llama.com/llama3_2/license/) and
+  [Acceptable Use Policy](https://www.llama.com/llama3_2/use-policy/).
+
+The optional default model is `Llama-3.2-1B.Q4_K_M.gguf` from
+[QuantFactory/Llama-3.2-1B-GGUF](https://huggingface.co/QuantFactory/Llama-3.2-1B-GGUF),
+pinned to revision `4d1423f9c6e3ed6b48b20b9bf9fcf8dee4f16cdb` with SHA-256
+`ac81ee4bf5b82d94f380a87fd48560254b970107a94b6f228b2a36991853af60`.
+The GGUF itself is intentionally not committed to this repository. Anyone who
+redistributes it, or a product containing it, is responsible for complying with
+the applicable Llama license, notices, and acceptable-use requirements.
 
 ## Contributing
 

@@ -1,6 +1,8 @@
 from pathlib import Path
+from time import perf_counter
 
-from synarmo.config import VoiceBackendName
+from synarmo.config import AutocompleteStrategy, VoiceBackendName
+from synarmo.contexts import ContextPresetStore
 from synarmo.engine import SynarmoEngine
 from synarmo.voice import VoiceService
 
@@ -10,7 +12,7 @@ _UI_TEMPLATES_DIR = _UI_ROOT / "templates"
 _UI_STATIC_DIR = _UI_ROOT / "static"
 
 
-def create_app(engine: SynarmoEngine):
+def create_app(engine: SynarmoEngine, *, contexts_path: Path | None = None):
     try:
         from fastapi import FastAPI, HTTPException, Request, WebSocket
         from fastapi.responses import HTMLResponse, RedirectResponse, Response
@@ -22,6 +24,7 @@ def create_app(engine: SynarmoEngine):
 
     compose_defaults = _compose_defaults(engine)
     voice = VoiceService()
+    context_store = ContextPresetStore(contexts_path or Path.cwd() / "contexts.yaml")
 
     class SuggestRequest(BaseModel):
         text: str
@@ -35,6 +38,10 @@ def create_app(engine: SynarmoEngine):
         text: str
         backend: VoiceBackendName | None = None
 
+    class ContextPresetRequest(BaseModel):
+        name: str
+        text: str
+
     class AutocompleteEvalRequest(BaseModel):
         text: str
         contexts: list[str]
@@ -44,6 +51,7 @@ def create_app(engine: SynarmoEngine):
         temperature: float = compose_defaults["temperature"]
         top_p: float = compose_defaults["top_p"]
         logprob_pool: int = compose_defaults["logprob_pool"]
+        strategy: AutocompleteStrategy = compose_defaults["strategy"]
 
     class AutocompleteCandidateResponse(BaseModel):
         text: str
@@ -60,9 +68,12 @@ def create_app(engine: SynarmoEngine):
         prompt: str
         candidates: list[AutocompleteCandidateResponse]
         top_tokens: list[LogprobTokenResponse]
+        strategy: str
+        fallback_reason: str | None = None
 
     class AutocompleteEvalResponse(BaseModel):
         results: list[AutocompleteEvalItemResponse]
+        inference_ms: float
 
     app = FastAPI(title="Synarmo", version="0.1.0")
 
@@ -99,8 +110,27 @@ def create_app(engine: SynarmoEngine):
             return {"backend": output.backend, "text": output.text}
         return Response(content=output.audio, media_type=output.media_type or "audio/wav")
 
+    @app.get("/contexts")
+    def list_contexts() -> dict[str, list[dict[str, str]]]:
+        try:
+            presets = context_store.list()
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+        return {"contexts": [{"name": item.name, "text": item.text} for item in presets]}
+
+    @app.put("/contexts/{name}")
+    def save_context(name: str, request: ContextPresetRequest) -> dict[str, dict[str, str]]:
+        if name != request.name:
+            raise HTTPException(status_code=400, detail="Context name must match the URL.")
+        try:
+            preset = context_store.save(request.name, request.text)
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+        return {"context": {"name": preset.name, "text": preset.text}}
+
     @app.post("/evaluate/autocomplete", response_model=AutocompleteEvalResponse)
     def evaluate_autocomplete(request: AutocompleteEvalRequest) -> AutocompleteEvalResponse:
+        started = perf_counter()
         results = engine.evaluate_autocomplete(
             text=request.text,
             contexts=request.contexts,
@@ -110,6 +140,7 @@ def create_app(engine: SynarmoEngine):
             temperature=request.temperature,
             top_p=request.top_p,
             logprob_pool=request.logprob_pool,
+            strategy=request.strategy,
         )
         return AutocompleteEvalResponse(
             results=[
@@ -129,9 +160,12 @@ def create_app(engine: SynarmoEngine):
                         LogprobTokenResponse(text=token.text, logprob=token.logprob)
                         for token in result.top_tokens
                     ],
+                    strategy=result.strategy,
+                    fallback_reason=result.fallback_reason,
                 )
                 for result in results
-            ]
+            ],
+            inference_ms=round((perf_counter() - started) * 1000, 1),
         )
 
     @app.websocket("/ws/suggest")
@@ -186,7 +220,7 @@ def _mount_ui(
         return RedirectResponse(url="/ui")
 
 
-def _compose_defaults(engine: SynarmoEngine) -> dict[str, int | float]:
+def _compose_defaults(engine: SynarmoEngine) -> dict[str, int | float | str]:
     return {
         "choices": engine.config.max_suggestions,
         "candidate_tokens": engine.config.max_tokens,
@@ -194,4 +228,5 @@ def _compose_defaults(engine: SynarmoEngine) -> dict[str, int | float]:
         "temperature": engine.config.temperature,
         "top_p": engine.config.top_p,
         "logprob_pool": engine.config.logprob_pool,
+        "strategy": engine.config.autocomplete_strategy,
     }

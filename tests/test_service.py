@@ -42,6 +42,10 @@ def test_autocomplete_evaluation_endpoint_accepts_json_body() -> None:
     assert "requestBody" in eval_schema
     parameter_names = [item["name"] for item in eval_schema.get("parameters", [])]
     assert "request" not in parameter_names
+    request_schema = schema["components"]["schemas"]["AutocompleteEvalRequest"]
+    assert "strategy" in request_schema["properties"]
+    response_schema = schema["components"]["schemas"]["AutocompleteEvalResponse"]
+    assert "inference_ms" in response_schema["properties"]
 
 
 def test_voice_endpoint_accepts_json_body() -> None:
@@ -51,6 +55,24 @@ def test_voice_endpoint_accepts_json_body() -> None:
     schema = app.openapi()
 
     assert "requestBody" in schema["paths"]["/voice"]["post"]
+
+
+def test_context_endpoints_store_reusable_presets(tmp_path) -> None:
+    pytest.importorskip("fastapi")
+    from fastapi.testclient import TestClient
+
+    app = create_app(SynarmoEngine.load(profile="service-contexts-test"), contexts_path=tmp_path / "contexts.yaml")
+    client = TestClient(app)
+
+    save = client.put(
+        "/contexts/Doctor%27s%20office",
+        json={"name": "Doctor's office", "text": "Asking for help at an appointment."},
+    )
+
+    assert save.status_code == 200
+    assert client.get("/contexts").json() == {
+        "contexts": [{"name": "Doctor's office", "text": "Asking for help at an appointment."}]
+    }
 
 
 def test_ui_endpoints_render_static_assets() -> None:

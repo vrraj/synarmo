@@ -11,14 +11,21 @@
       <main class="main">
         <div class="page-header">
           <div>
-            <h1 class="page-title">Synarmo: <span class="page-title-sub">Context-Aware Edge Auto-Suggest Engine</span></h1>
+            <div class="brand-lockup">
+              <img class="brand-icon" src="{{ url_for('synarmo-ui-static', path='/images/synarmo-app-icon.png') }}" alt="" />
+              <span class="brand-name">Synarmo</span>
+            </div>
+            <h1 class="page-title">Context-Aware Edge Auto-Suggest Engine</h1>
             <p class="page-subtitle">A local-first inference package with service APIs for generating personalized next-word and short-phrase suggestions.</p>
           </div>
         </div>
 
         <section class="workspace-card">
           <div class="tabs">
-            <button class="tab-button" type="button">Compose</button>
+            <div class="tab-list" role="tablist" aria-label="Workspace">
+              <button class="tab-button is-active" id="compose-tab-button" type="button" role="tab" aria-selected="true" aria-controls="compose-tab">Compose</button>
+              <button class="tab-button" id="contexts-tab-button" type="button" role="tab" aria-selected="false" aria-controls="contexts-tab">Contexts</button>
+            </div>
             <div id="service-status" class="service-status" aria-live="polite">
               <span class="status-field">
                 <span class="status-label">Service status:</span>
@@ -35,7 +42,7 @@
             </div>
           </div>
 
-          <div class="compose-layout">
+          <div class="compose-layout" id="compose-tab" role="tabpanel" aria-labelledby="compose-tab-button">
             <section class="compose-panel">
               <div class="compose-heading">
                 <label for="typed-text">Typed Text <span class="muted">(spacebar sets off prediction engine)</span></label>
@@ -43,7 +50,8 @@
               </div>
               <textarea id="typed-text" rows="4" autocomplete="off" spellcheck="true" placeholder="Start typing here..."></textarea>
               <div class="typed-text-actions">
-                <button id="voice-btn" class="secondary" type="button" aria-pressed="false">Speak</button>
+                <button id="voice-btn" class="secondary" type="button" aria-pressed="false" aria-label="Speak newly added text or repeat the last spoken text">Speak</button>
+                <span id="last-inference-time" class="muted" aria-live="polite">Last inference: —</span>
               </div>
 
               <div class="suggestions-heading">
@@ -54,7 +62,7 @@
                 <div class="muted">Type something to begin</div>
               </div>
 
-              <label class="context-label" for="context-text">Context</label>
+              <label class="context-label" for="context-text">Context <span id="active-context-label" class="muted"></span></label>
               <textarea id="context-text" rows="5">At home, watching FIFA world cup soccer match between portugal and spain. This is the Round of 16 and the winning team gets to go to the quarter finals. So far the teams seems even with spain having a slight edge</textarea>
 
               <div class="inline-actions">
@@ -141,6 +149,22 @@
                   <input id="logprob-pool" type="number" min="1" max="50" step="1" value="{{ compose_defaults.logprob_pool }}" />
                 </div>
                 <div class="field-row field-row-wide">
+                  <label class="parameter-label" for="autocomplete-strategy">
+                    Inference strategy
+                    <span
+                      class="parameter-help"
+                      title="Sequential uses the established completion path. Batch speculative is an experimental direct-KV path that can return different suggestions."
+                      aria-label="Sequential uses the established completion path. Batch speculative is an experimental direct-KV path that can return different suggestions."
+                      tabindex="0"
+                    >?</span>
+                  </label>
+                  <select id="autocomplete-strategy">
+                    <option value="sequential" {% if compose_defaults.strategy == "sequential" %}selected{% endif %}>Sequential</option>
+                    <option value="batch_speculative" {% if compose_defaults.strategy == "batch_speculative" %}selected{% endif %}>Batch speculative (test)</option>
+                  </select>
+                  <div class="parameter-note">Testing control only. Batch speculative is isolated from the established Sequential path and safely falls back when needed.</div>
+                </div>
+                <div class="field-row field-row-wide">
                   <label class="parameter-label" for="suggest-on-spacebar">
                     Run suggest on Spacebar
                     <input id="suggest-on-spacebar" type="checkbox" checked />
@@ -166,6 +190,23 @@
             </aside>
           </div>
 
+          <section class="contexts-panel" id="contexts-tab" role="tabpanel" aria-labelledby="contexts-tab-button" hidden>
+            <h2>Context Presets</h2>
+            <p class="muted">Select a preset to copy it into Compose. Compose edits are not saved here automatically.</p>
+            <label for="context-preset-select">Saved presets</label>
+            <select id="context-preset-select"><option value="">Select a preset</option></select>
+            <div class="inline-actions">
+              <button id="use-context-preset-btn" type="button">Use in Compose</button>
+            </div>
+            <label for="context-preset-name">Preset name</label>
+            <input id="context-preset-name" type="text" placeholder="Doctor's office" />
+            <label for="context-preset-text">Preset context</label>
+            <textarea id="context-preset-text" rows="6" placeholder="Describe the situation this preset should cover."></textarea>
+            <div class="inline-actions">
+              <button id="save-context-preset-btn" type="button">Save Preset</button>
+            </div>
+          </section>
+
           <details class="infrastructure-panel">
             <summary>Infrastructure diagnostics</summary>
             <div class="infrastructure-heading">
@@ -176,9 +217,14 @@
               <div><dt>Status</dt><dd>Loading...</dd></div>
             </dl>
           </details>
+          <details class="infrastructure-panel">
+            <summary>Privacy and licenses</summary>
+            <p>Suggestions run locally with the configured model. Typed text and context stay on this computer unless you explicitly select the optional OpenAI TTS voice backend, which sends text to OpenAI to generate speech.</p>
+            <p><strong>Built with Llama.</strong> Synarmo uses llama.cpp (MIT License) and can use Llama 3.2 models under the <a href="https://www.llama.com/llama3_2/license/" rel="noopener noreferrer" target="_blank">Llama 3.2 Community License</a>. See the License section of the repository README for notices and license links.</p>
+          </details>
         </section>
       </main>
     </div>
-    <script src="{{ url_for('synarmo-ui-static', path='/js/synarmo.js') }}"></script>
+    <script src="{{ url_for('synarmo-ui-static', path='/js/synarmo.js') }}?v=last-inference-1"></script>
   </body>
 </html>

@@ -2,6 +2,7 @@ from pathlib import Path
 
 from synarmo.config import (
     SynarmoConfig,
+    configured_autocomplete_strategy,
     configured_logprob_pool,
     configured_max_suggestions,
     configured_max_suggestion_words,
@@ -9,6 +10,8 @@ from synarmo.config import (
     configured_model_filename,
     configured_model_path,
     configured_model_repo_id,
+    configured_model_revision,
+    configured_model_sha256,
     configured_models_cache,
     configured_temperature,
     configured_llama_verbose,
@@ -69,6 +72,14 @@ def test_configured_model_repo_id_reads_env(monkeypatch) -> None:
     assert configured_model_repo_id() == "hugging-quants/Llama-3.2-1B-Instruct-Q4_K_M-GGUF"
 
 
+def test_configured_model_integrity_values_read_env(monkeypatch) -> None:
+    monkeypatch.setenv("SYNARMO_MODEL_REVISION", "immutable-revision")
+    monkeypatch.setenv("SYNARMO_MODEL_SHA256", "A" * 64)
+
+    assert configured_model_revision() == "immutable-revision"
+    assert configured_model_sha256() == "a" * 64
+
+
 def test_explicit_model_path_overrides_env_model_path(tmp_path, monkeypatch) -> None:
     explicit_model = tmp_path / "override.gguf"
     monkeypatch.setenv("LOCAL_MODELS_CACHE", str(tmp_path / "models"))
@@ -109,6 +120,12 @@ def test_configured_compose_generation_defaults_read_env(monkeypatch) -> None:
     assert configured_temperature() == 0.4
     assert configured_top_p() == 0.8
     assert configured_logprob_pool() == 16
+
+
+def test_configured_autocomplete_strategy_reads_env(monkeypatch) -> None:
+    monkeypatch.setenv("SYNARMO_AUTOCOMPLETE_STRATEGY", "batch_speculative")
+
+    assert configured_autocomplete_strategy() == "batch_speculative"
 
 
 def test_configured_n_gpu_layers_defaults_to_cpu(monkeypatch) -> None:

@@ -14,6 +14,8 @@ def create_backend(config: SynarmoConfig) -> ModelBackend:
             config.model_path,
             model_repo_id=config.model_repo_id,
             model_filename=config.model_filename,
+            model_revision=config.model_revision,
+            model_sha256=config.model_sha256,
             models_cache_dir=config.models_cache_dir,
             n_ctx=config.context_window,
             n_gpu_layers=config.n_gpu_layers,

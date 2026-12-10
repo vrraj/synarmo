@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import argparse
+import logging
 from pathlib import Path
 
 from synarmo.config import configured_models_cache, load_env_file
@@ -10,6 +11,8 @@ from synarmo.engine import SynarmoEngine
 _DEFAULT_ENV = """LOCAL_MODELS_CACHE=~/models/synarmo
 SYNARMO_MODEL_REPO_ID=QuantFactory/Llama-3.2-1B-GGUF
 SYNARMO_MODEL=Llama-3.2-1B.Q4_K_M.gguf
+SYNARMO_MODEL_REVISION=4d1423f9c6e3ed6b48b20b9bf9fcf8dee4f16cdb
+SYNARMO_MODEL_SHA256=ac81ee4bf5b82d94f380a87fd48560254b970107a94b6f228b2a36991853af60
 SYNARMO_N_GPU_LAYERS=-1
 SYNARMO_MAX_SUGGESTIONS=3
 SYNARMO_MAX_TOKENS=5
@@ -97,6 +100,8 @@ def app() -> None:
         return
 
     if args.command == "model-ensure":
+        logging.basicConfig(level=logging.WARNING, format="%(levelname)s %(message)s")
+        logging.getLogger("synarmo.models.llama_cpp_backend").setLevel(logging.INFO)
         engine = _load_engine(args)
         print(_format_runtime_diagnostics(engine))
         print(f"Model ready for {args.backend}")

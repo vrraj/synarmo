@@ -24,6 +24,8 @@ class AutocompleteEvaluation:
     prompt: str
     candidates: list[AutocompleteCandidate]
     top_tokens: list[LogprobToken] = field(default_factory=list)
+    strategy: str = "sequential"
+    fallback_reason: str | None = None
 
 
 def build_autocomplete_prompt(context: str, typed_text: str) -> str:
@@ -128,4 +130,5 @@ def evaluate_with_llama(
         prompt=prompt,
         candidates=candidates,
         top_tokens=top_tokens,
+        strategy="sequential",
     )

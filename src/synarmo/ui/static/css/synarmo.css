@@ -47,17 +47,34 @@ body {
   margin-bottom: 28px;
 }
 
-.page-title {
-  font-size: 24px;
-  font-weight: 600;
-  line-height: 1.1;
-  margin: 0 0 2px;
-  color: var(--color-strong);
+.brand-lockup {
+  align-items: center;
+  display: flex;
+  gap: 10px;
+  margin-bottom: 12px;
 }
 
-.page-title-sub {
+.brand-icon {
+  border-radius: 10px;
+  display: block;
+  height: 42px;
+  width: 42px;
+}
+
+.brand-name {
+  color: var(--color-strong);
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+
+.page-title {
+  font-size: 24px;
   font-weight: 400;
-  color: var(--color-muted);
+  line-height: 1.1;
+  margin: 0 0 6px;
+  color: var(--color-strong);
 }
 
 .page-subtitle {
@@ -83,16 +100,34 @@ body {
   margin-bottom: 28px;
 }
 
+.tab-list {
+  display: flex;
+  gap: 18px;
+}
+
 .tab-button {
   background: none;
   border: none;
   border-bottom: 3px solid var(--color-accent);
   border-radius: 0;
   color: var(--color-accent);
-  cursor: default;
+  cursor: pointer;
   font-size: 16px;
   font-weight: 600;
   padding: 6px 0 10px;
+}
+
+.tab-button:not(.is-active) {
+  border-bottom-color: transparent;
+  color: var(--color-muted);
+}
+
+.contexts-panel {
+  max-width: 680px;
+}
+
+.contexts-panel label {
+  margin-top: 16px;
 }
 
 .service-status {
@@ -289,6 +324,8 @@ button.compact-button {
 
 .typed-text-actions {
   display: flex;
+  align-items: center;
+  gap: 10px;
   justify-content: flex-end;
   margin: -2px 0 2px;
 }
