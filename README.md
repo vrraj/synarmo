@@ -4,19 +4,29 @@
 [![PyPI - Version](https://img.shields.io/pypi/v/synarmo?color=3776ab&logo=pypi&logoColor=white)](https://pypi.org/project/synarmo/)
 [![GitHub Release](https://img.shields.io/github/v/release/vrraj/synarmo?label=github%20release&color=0f172a&logo=github)](https://github.com/vrraj/synarmo/releases)
 
-<img src="assets/synarmo-app-icon.png" alt="Synarmo app icon" width="100" align="left">
+<img src="assets/synarmo-app-icon.png" alt="Synarmo app icon" width="100" align="left" style="margin-right: 20px;">
 
-**Synarmo** (derived from *synarmozo* — "to fit together, to join closely") is a
-local-first, low-latency auto-suggest engine and Python package for
-personalized next-word and short-phrase predictions across messaging, chat, and
-assistive typing workflows. It combines **context-aware local inference**, voice
-output APIs, and llama.cpp/GGUF support for swappable local models. The
-repository also ships a native iPhone app in [`ios/`](ios/) that composes
-messages with the same on-device suggestions.
+**Synarmo** (*from synarmozo — "to join closely"*) is a local-first
+auto-suggest engine tuned for fast next-word and short-phrase completions
+in messaging and assistive typing.
 
-It also includes optional **speech output** for the full text being composed:
-instant on-device Browser TTS or server-side OpenAI TTS. This lets a user
-communicate their complete typed message at the click of a button.
+<br>
+<div style="display: flex; gap: 16px; flex-wrap: wrap;">
+  <div style="flex: 1 1 200px; border: 1px solid #d1d5da; border-radius: 6px; padding: 12px 16px;">
+    <span style="font-weight: 600; display: block; text-align: center;">Flexible deployment</span>
+    Embed in Python, run a local REST/WebSocket server, test directly in the browser <code>/ui</code>, or compose on iPhone with the native iOS app.
+  </div>
+  <div style="flex: 1 1 200px; border: 1px solid #d1d5da; border-radius: 6px; padding: 12px 16px;">
+    <span style="font-weight: 600; display: block; text-align: center;">Swappable local models</span>
+    Run and benchmark quantized GGUF models locally via <code>llama.cpp</code>.
+  </div>
+  <div style="flex: 1 1 200px; border: 1px solid #d1d5da; border-radius: 6px; padding: 12px 16px;">
+    <span style="font-weight: 600; display: block; text-align: center;">Optional voice output</span>
+    Speak composed messages aloud in one click via instant Browser TTS or OpenAI TTS.
+  </div>
+</div>
+
+**Explore:** [GitHub](https://github.com/vrraj/synarmo) · [PyPI](https://pypi.org/project/synarmo/) · [iOS App](ios/README.md)
 
 > **Privacy note:** Local GGUF inference and Browser TTS keep the composed text
 > on the device. When OpenAI TTS is selected and an `OPENAI_API_KEY` is used,
@@ -24,30 +34,29 @@ communicate their complete typed message at the click of a button.
 > longer solely local or private; use OpenAI TTS only for content you are
 > comfortable sending to OpenAI.
 
-
-
 The repository includes an
 [Interactive UI](#install---interactive-ui-git-clone) for evaluations and tuning
 API calls with context and parameters. 
 ***
-<img src="assets/synarmo-context-aware-auto-suggest-voice.png" alt="Synarmo interactive UI" width="100%">
-
-<p align="center"><em>Synarmo interactive browser UI for testing and tuning suggestions.</em></p>
+<div style="border: 1px solid #d1d5da; border-radius: 6px; padding: 12px 16px;">
+  <img src="assets/synarmo-context-aware-auto-suggest-voice.png" alt="Synarmo interactive UI" width="100%">
+  <p align="center"><em>Synarmo interactive browser UI for testing and tuning suggestions.</em></p>
+</div>
 
 ***
 
-## Use cases
+## Use Cases
 
-Synarmo is intended to be used as:
+Synarmo fits several workflows depending on how you embed or test it:
 
-- a PyPI package for predicting suggestions
-- integration surfaces for other applications through REST and WebSocket
-- an interactive browser `/ui` for testing and tuning API calls with context and parameters
-- a llama.cpp/GGUF-backed engine that can run on CPU or supported GPUs such as Apple Metal, with model and GPU-layer settings controlled through `.env`
-- a voice-assisted compose UI: the **Speak** button voices newly appended text, and repeats that text until the message changes, through Browser TTS or optional OpenAI TTS
+* **Python SDK (`PyPI`):** Import directly in Python applications to generate low-latency next-word and short-phrase suggestions.
+* **App & Service Integration (`REST` & `WebSocket`):** Connect external apps or real-time typing loops over HTTP and streaming WebSocket endpoints.
+* **On-Device iOS App:** Run mobile typing assistance with voice output by building locally from source in Xcode.
+* **Interactive Tuning & Testing (`/ui`):** Use the browser UI to test API calls, inspect context and profile memory, and tune ranking or generation parameters live.
+* **Hardware-Tuned Local Inference (`llama.cpp` / `GGUF`):** Run on CPU or supported GPUs—including Apple Metal—configuring model paths and GPU layers via `.env`.
+* **Voice-Assisted Compose:** Use the **Speak** control to read newly appended text—repeating until the message changes—via Browser TTS or optional OpenAI TTS.
 
-The primary path uses a local GGUF model for inference through llama.cpp. For no-model verification checks of package install, CLI, service, or UI wiring, see
-[Mock Mode](#mock-mode).
+Local `GGUF` inference through `llama.cpp` is the primary runtime path. For no-model checks of package installation, CLI commands, service wiring, or UI behavior, use [Mock Mode](#mock-mode).
 
 ---
 
