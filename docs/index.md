@@ -19,7 +19,7 @@ assistive typing.
   <li><span style="font-weight: 600">Optional voice output:</span> Speak composed messages aloud in one click via instant Browser TTS or OpenAI TTS.</li>
 </ul>
 
-> **Explore:** [GitHub](https://github.com/vrraj/synarmo) · [PyPI](https://pypi.org/project/synarmo/) · [iOS App](https://github.com/vrraj/synarmo/tree/main/ios#readme)
+**Explore:** [GitHub](https://github.com/vrraj/synarmo) · [PyPI](https://pypi.org/project/synarmo/) · [iOS App](https://github.com/vrraj/synarmo/tree/main/ios#readme)
 
 <video src="https://raw.githubusercontent.com/vrraj/synarmo/main/assets/synarmo-auto-suggest.mp4"
        poster="https://raw.githubusercontent.com/vrraj/synarmo/main/assets/synarmo-context-aware-auto-suggest-voice.png"
