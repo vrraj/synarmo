@@ -4,12 +4,13 @@
 [![PyPI - Version](https://img.shields.io/pypi/v/synarmo?color=3776ab&logo=pypi&logoColor=white)](https://pypi.org/project/synarmo/)
 [![GitHub Release](https://img.shields.io/github/v/release/vrraj/synarmo?label=github%20release&color=0f172a&logo=github)](https://github.com/vrraj/synarmo/releases)
 
-<img src="assets/synarmo-app-icon.png" alt="Synarmo app icon" width="100" align="left" hspace="12">
+<img src="assets/synarmo-app-icon.png" alt="Synarmo app icon" width="80" align="left" hspace="12">
 
 **Synarmo** (*from synarmozo — "to join closely"*) is a local-first
 auto-suggest engine tuned for fast next-word and short-phrase completions
 in messaging and assistive typing.
 
+<br>
 <br>
 
 **Flexible deployment:** Embed in Python, run a local REST/WebSocket server, test directly in the browser `/ui`, or compose on iPhone with the native iOS app.
