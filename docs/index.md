@@ -16,15 +16,15 @@ assistive typing.
 <br>
 <div style="display: flex; gap: 16px; flex-wrap: wrap;">
   <div style="flex: 1 1 200px; border: 1px solid #d1d5da; border-radius: 6px; padding: 12px 16px;">
-    <span style="font-weight: 600; display: block; text-align: center;">Flexible deployment</span>
+    <span style="font-weight: 600; display: block; margin-bottom: 8px;">Flexible deployment</span>
     Embed in Python, run a local REST/WebSocket server, test directly in the browser <code>/ui</code>, or compose on iPhone with the native iOS app.
   </div>
   <div style="flex: 1 1 200px; border: 1px solid #d1d5da; border-radius: 6px; padding: 12px 16px;">
-    <span style="font-weight: 600; display: block; text-align: center;">Swappable local models</span>
+    <span style="font-weight: 600; display: block; margin-bottom: 8px;">Swappable local models</span>
     Run and benchmark quantized GGUF models locally via <code>llama.cpp</code>.
   </div>
   <div style="flex: 1 1 200px; border: 1px solid #d1d5da; border-radius: 6px; padding: 12px 16px;">
-    <span style="font-weight: 600; display: block; text-align: center;">Optional voice output</span>
+    <span style="font-weight: 600; display: block; margin-bottom: 8px;">Optional voice output</span>
     Speak composed messages aloud in one click via instant Browser TTS or OpenAI TTS.
   </div>
 </div>
