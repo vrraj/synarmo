@@ -31,10 +31,10 @@ assistive typing.
 **Explore:** [GitHub](https://github.com/vrraj/synarmo) · [PyPI](https://pypi.org/project/synarmo/) · [iOS App](https://github.com/vrraj/synarmo/tree/main/ios#readme)
 
 <div style="border: 1px solid #d1d5da; border-radius: 6px; padding: 12px 16px;">
-  <video src="https://raw.githubusercontent.com/vrraj/synarmo/main/assets/synarmo-auto-suggest.mp4"
+  <video src="assets/synarmo-auto-suggest.mp4"
          poster="https://raw.githubusercontent.com/vrraj/synarmo/main/assets/synarmo-context-aware-auto-suggest-voice.png"
          autoplay muted loop playsinline controls width="100%">
-    <a href="https://raw.githubusercontent.com/vrraj/synarmo/main/assets/synarmo-auto-suggest.mp4">Watch the Synarmo auto-suggest demo</a>
+    <a href="assets/synarmo-auto-suggest.mp4">Watch the Synarmo auto-suggest demo</a>
   </video>
 </div>
 
