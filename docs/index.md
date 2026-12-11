@@ -14,7 +14,7 @@ assistive typing.
 
 <br>
 <ul style="list-style: none; padding-left: 0;">
-  <li><span style="font-weight: 600">Flexible deployment:</span> Embed in Python, run a local REST/WebSocket server, or test directly in the browser <code>/ui</code>.</li>
+  <li><span style="font-weight: 600">Flexible deployment:</span> Embed in Python, run a local REST/WebSocket server, test directly in the browser <code>/ui</code>, or compose on iPhone with the native iOS app.</li>
   <li><span style="font-weight: 600">Swappable local models:</span> Run and benchmark quantized GGUF models locally via <code>llama.cpp</code>.</li>
   <li><span style="font-weight: 600">Optional voice output:</span> Speak composed messages aloud in one click via instant Browser TTS or OpenAI TTS.</li>
 </ul>
