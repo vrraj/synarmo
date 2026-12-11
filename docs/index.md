@@ -38,17 +38,30 @@ assistive typing.
   </video>
 </div>
 
-## Why this exists
+## Why This Exists
 
-People who type to communicate benefit from suggestions that are fast, short,
-context-aware, and personal. Generic completion systems often optimize for long
-answers, remote inference, or broad chat behavior. Synarmo focuses on a narrower
-loop: the user has typed a partial thought, and the engine should return a few
-natural continuations that can be inserted immediately.
+Real-time typing assistance breaks the moment it feels slow, generic, or
+intrusive. Cloud LLMs are built for multi-paragraph chat over high-latency
+network round-trips—not keystroke-level autocomplete on personal text.
 
-The package keeps that loop local where possible. It loads the model once,
-keeps it warm, combines the current text with optional context and profile
-memory, then ranks and filters candidates into short suggestions.
+**Synarmo** narrows the problem to fast, private next-word and short-phrase
+prediction:
+
+- **Warm Local Inference:** Loads the model once, keeps it resident in
+  memory, and combines the active prefix with conversational context and
+  personal profile memory to rank filtered, ready-to-insert (or spoken)
+  continuations.
+- **End-to-End Surfaces:** Exposes the same core engine across three
+  interfaces:
+  - a **Python SDK** for embedding into applications
+  - an **iOS app** for on-device mobile typing and voice output*
+  - a **Web UI** for tuning ranking parameters, memory, and prompt
+    behavior in real time
+
+\* *Building the iOS App Locally (Xcode):* The iOS app is not published on
+the App Store, so you do not need an App Store release to use it. Open the
+project in Xcode, set your local Apple ID signing team, select a simulator or
+physical iPhone, and build directly from source.
 
 ## Primary use case: local type-ahead suggestions
 
