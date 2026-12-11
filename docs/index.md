@@ -13,11 +13,20 @@ engine tuned for fast next-word and short-phrase completions in messaging and
 assistive typing.
 
 <br>
-<ul style="list-style: none; padding-left: 0;">
-  <li><span style="font-weight: 600">Flexible deployment:</span> Embed in Python, run a local REST/WebSocket server, or test directly in the browser <code>/ui</code>.</li>
-  <li><span style="font-weight: 600">Swappable local models:</span> Run and benchmark quantized GGUF models locally via <code>llama.cpp</code>.</li>
-  <li><span style="font-weight: 600">Optional voice output:</span> Speak composed messages aloud in one click via instant Browser TTS or OpenAI TTS.</li>
-</ul>
+<div style="display: flex; gap: 16px; flex-wrap: wrap;">
+  <div style="flex: 1 1 200px; border: 1px solid #d1d5da; border-radius: 6px; padding: 12px 16px;">
+    <span style="font-weight: 600">Flexible deployment</span><br>
+    Embed in Python, run a local REST/WebSocket server, test directly in the browser <code>/ui</code>, or compose on iPhone with the native iOS app.
+  </div>
+  <div style="flex: 1 1 200px; border: 1px solid #d1d5da; border-radius: 6px; padding: 12px 16px;">
+    <span style="font-weight: 600">Swappable local models</span><br>
+    Run and benchmark quantized GGUF models locally via <code>llama.cpp</code>.
+  </div>
+  <div style="flex: 1 1 200px; border: 1px solid #d1d5da; border-radius: 6px; padding: 12px 16px;">
+    <span style="font-weight: 600">Optional voice output</span><br>
+    Speak composed messages aloud in one click via instant Browser TTS or OpenAI TTS.
+  </div>
+</div>
 
 **Explore:** [GitHub](https://github.com/vrraj/synarmo) · [PyPI](https://pypi.org/project/synarmo/) · [iOS App](https://github.com/vrraj/synarmo/tree/main/ios#readme)
 
