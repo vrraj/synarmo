@@ -6,12 +6,13 @@ description: "A local-first, low-latency auto-suggest engine for personalized ne
 
 # Synarmo
 
-<img src="https://raw.githubusercontent.com/vrraj/synarmo/main/assets/synarmo-app-icon.png" alt="Synarmo app icon" width="100" align="left" style="margin-right: 20px;">
+<img src="https://raw.githubusercontent.com/vrraj/synarmo/main/assets/synarmo-app-icon.png" alt="Synarmo app icon" width="80" align="left" style="margin-right: 20px;">
 
 **Synarmo** (*from synarmozo — "to join closely"*) is a local-first auto-suggest
 engine tuned for fast next-word and short-phrase completions in messaging and
 assistive typing.
 
+<br>
 <br>
 <div style="display: flex; gap: 16px; flex-wrap: wrap;">
   <div style="flex: 1 1 200px; border: 1px solid #d1d5da; border-radius: 6px; padding: 12px 16px;">
