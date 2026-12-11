@@ -57,6 +57,14 @@ prediction:
   - an **iOS app** for on-device mobile typing and voice output
   - a **Web UI** for tuning ranking parameters, memory, and prompt
     behavior in real time
+- **Speak Mode:** Reads newly appended text aloud—repeating until the
+  message changes—via instant on-device Browser TTS or optional OpenAI
+  TTS.
+  > **Privacy note:** Local GGUF inference and Browser TTS keep the
+  > composed text on the device. When OpenAI TTS is selected and an
+  > `OPENAI_API_KEY` is used, Synarmo sends the supplied text to OpenAI's
+  > speech API. That text is no longer solely local or private; use
+  > OpenAI TTS only for content you are comfortable sending to OpenAI.
 
 ### Building & Testing Locally (Xcode)
 
