@@ -29,7 +29,7 @@ assistive typing.
   </div>
 </div>
 
-**Explore:** [PyPI](https://pypi.org/project/synarmo/) · [iOS App](https://github.com/vrraj/synarmo/tree/main/ios#readme)
+**Explore:** <a href="https://pypi.org/project/synarmo/" target="_blank" rel="noopener">PyPI</a> · <a href="https://github.com/vrraj/synarmo/tree/main/ios#readme" target="_blank" rel="noopener">iOS App</a>
 
 <div style="border: 1px solid #d1d5da; border-radius: 6px; padding: 12px 16px;">
   <video src="assets/synarmo-auto-suggest.mp4"
