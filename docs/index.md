@@ -14,9 +14,9 @@ assistive typing.
 
 <br>
 <ul style="list-style: none; padding-left: 0;">
-  <li><span style="font-weight: 500">Flexible deployment:</span> Embed in Python, run a local REST/WebSocket server, or test directly in the browser <code>/ui</code>.</li>
-  <li><span style="font-weight: 500">Swappable local models:</span> Run and benchmark quantized GGUF models locally via <code>llama.cpp</code>.</li>
-  <li><span style="font-weight: 500">Optional voice output:</span> Speak composed messages aloud in one click via instant Browser TTS or OpenAI TTS.</li>
+  <li><span style="font-weight: 600">Flexible deployment:</span> Embed in Python, run a local REST/WebSocket server, or test directly in the browser <code>/ui</code>.</li>
+  <li><span style="font-weight: 600">Swappable local models:</span> Run and benchmark quantized GGUF models locally via <code>llama.cpp</code>.</li>
+  <li><span style="font-weight: 600">Optional voice output:</span> Speak composed messages aloud in one click via instant Browser TTS or OpenAI TTS.</li>
 </ul>
 
 > **Explore:** [GitHub](https://github.com/vrraj/synarmo) · [PyPI](https://pypi.org/project/synarmo/) · [iOS App](https://github.com/vrraj/synarmo/tree/main/ios#readme)
