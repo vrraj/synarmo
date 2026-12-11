@@ -54,14 +54,18 @@ prediction:
 - **End-to-End Surfaces:** Exposes the same core engine across three
   interfaces:
   - a **Python SDK** for embedding into applications
-  - an **iOS app** for on-device mobile typing and voice output*
+  - an **iOS app** for on-device mobile typing and voice output
   - a **Web UI** for tuning ranking parameters, memory, and prompt
     behavior in real time
 
-\* *Building the iOS App Locally (Xcode):* The iOS app is not published on
-the App Store, so you do not need an App Store release to use it. Open the
-project in Xcode, set your local Apple ID signing team, select a simulator or
-physical iPhone, and build directly from source.
+### Building & Testing Locally (Xcode)
+
+You do not need a paid Apple Developer membership or an App Store listing to
+run the app on your own device. Open the project in Xcode, sign in with a free
+Apple ID (Personal Team), enable **Developer Mode** on your iPhone
+(`Settings > Privacy & Security`), and run directly on a simulator or physical
+iPhone. Note that free-account device installs expire every 7 days and require
+rebuilding in Xcode.
 
 ## Primary use case: local type-ahead suggestions
 
