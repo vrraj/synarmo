@@ -19,7 +19,7 @@ in messaging and assistive typing.
 
 **Optional voice output:** Speak composed messages aloud in one click via instant Browser TTS or OpenAI TTS.
 
-**Explore:** [GitHub](https://github.com/vrraj/synarmo) · [PyPI](https://pypi.org/project/synarmo/) · [iOS App](ios/README.md)
+**Explore:** [PyPI](https://pypi.org/project/synarmo/) · [iOS App](ios/README.md)
 
 > **Privacy note:** Local GGUF inference and Browser TTS keep the composed text
 > on the device. When OpenAI TTS is selected and an `OPENAI_API_KEY` is used,
