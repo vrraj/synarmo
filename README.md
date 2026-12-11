@@ -4,27 +4,19 @@
 [![PyPI - Version](https://img.shields.io/pypi/v/synarmo?color=3776ab&logo=pypi&logoColor=white)](https://pypi.org/project/synarmo/)
 [![GitHub Release](https://img.shields.io/github/v/release/vrraj/synarmo?label=github%20release&color=0f172a&logo=github)](https://github.com/vrraj/synarmo/releases)
 
-<img src="assets/synarmo-app-icon.png" alt="Synarmo app icon" width="100" align="left" style="margin-right: 20px;">
+<img src="assets/synarmo-app-icon.png" alt="Synarmo app icon" width="100" align="left" hspace="12">
 
 **Synarmo** (*from synarmozo — "to join closely"*) is a local-first
 auto-suggest engine tuned for fast next-word and short-phrase completions
 in messaging and assistive typing.
 
 <br>
-<div style="display: flex; gap: 16px; flex-wrap: wrap;">
-  <div style="flex: 1 1 200px; border: 1px solid #d1d5da; border-radius: 6px; padding: 12px 16px;">
-    <span style="font-weight: 600; display: block; text-align: center;">Flexible deployment</span>
-    Embed in Python, run a local REST/WebSocket server, test directly in the browser <code>/ui</code>, or compose on iPhone with the native iOS app.
-  </div>
-  <div style="flex: 1 1 200px; border: 1px solid #d1d5da; border-radius: 6px; padding: 12px 16px;">
-    <span style="font-weight: 600; display: block; text-align: center;">Swappable local models</span>
-    Run and benchmark quantized GGUF models locally via <code>llama.cpp</code>.
-  </div>
-  <div style="flex: 1 1 200px; border: 1px solid #d1d5da; border-radius: 6px; padding: 12px 16px;">
-    <span style="font-weight: 600; display: block; text-align: center;">Optional voice output</span>
-    Speak composed messages aloud in one click via instant Browser TTS or OpenAI TTS.
-  </div>
-</div>
+
+**Flexible deployment:** Embed in Python, run a local REST/WebSocket server, test directly in the browser `/ui`, or compose on iPhone with the native iOS app.
+
+**Swappable local models:** Run and benchmark quantized GGUF models locally via `llama.cpp`.
+
+**Optional voice output:** Speak composed messages aloud in one click via instant Browser TTS or OpenAI TTS.
 
 **Explore:** [GitHub](https://github.com/vrraj/synarmo) · [PyPI](https://pypi.org/project/synarmo/) · [iOS App](ios/README.md)
 
@@ -38,10 +30,9 @@ The repository includes an
 [Interactive UI](#install---interactive-ui-git-clone) for evaluations and tuning
 API calls with context and parameters. 
 ***
-<div style="border: 1px solid #d1d5da; border-radius: 6px; padding: 12px 16px;">
-  <img src="assets/synarmo-context-aware-auto-suggest-voice.png" alt="Synarmo interactive UI" width="100%">
-  <p align="center"><em>Synarmo interactive browser UI for testing and tuning suggestions.</em></p>
-</div>
+<img src="assets/synarmo-context-aware-auto-suggest-voice.png" alt="Synarmo interactive UI" width="100%">
+
+<p align="center"><em>Synarmo interactive browser UI for testing and tuning suggestions.</em></p>
 
 ***
 
