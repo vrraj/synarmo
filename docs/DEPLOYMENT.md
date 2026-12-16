@@ -6,6 +6,8 @@ description: "Installation and deployment instructions for synarmo package."
 
 # Deployment Guide
 
+> **New to Synarmo?** Start with the [overview](index.md) or the [usage guide](usage-guide.md).
+
 This guide explains how to deploy the Synarmo package on other machines.
 
 ## Package Files

@@ -6,6 +6,8 @@ description: "Usage examples and patterns for synarmo package."
 
 # Usage Guide
 
+> **New to Synarmo?** Start with the [overview](index.md).
+
 This guide provides practical usage examples and patterns for the Synarmo
 auto-suggest engine.
 

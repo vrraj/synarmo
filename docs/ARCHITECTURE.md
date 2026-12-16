@@ -1,5 +1,7 @@
 # Synarmo Architecture
 
+> **New to Synarmo?** Start with the [overview](index.md) or the [usage guide](usage-guide.md).
+
 ## Product Vision
 
 Synarmo is an AI communication companion that learns a user's communication
